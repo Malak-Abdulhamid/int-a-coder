@@ -1,25 +1,32 @@
 {
   "format": 1,
   "restore": {
-    "/Users/abdelrahman/Documents/DEPI copy1/DEPI/C#/MVC/FINALPROJECT/LearningPlatform/LearningPlatform/LearningPlatform.csproj": {}
+    "C:\\Users\\Lenovo\\Documents\\GitHub\\int-a-coder\\LearningPlatform\\LearningPlatform\\LearningPlatform.csproj": {}
   },
   "projects": {
-    "/Users/abdelrahman/Documents/DEPI copy1/DEPI/C#/MVC/FINALPROJECT/LearningPlatform/LearningPlatform/LearningPlatform.csproj": {
+    "C:\\Users\\Lenovo\\Documents\\GitHub\\int-a-coder\\LearningPlatform\\LearningPlatform\\LearningPlatform.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/abdelrahman/Documents/DEPI copy1/DEPI/C#/MVC/FINALPROJECT/LearningPlatform/LearningPlatform/LearningPlatform.csproj",
+        "projectUniqueName": "C:\\Users\\Lenovo\\Documents\\GitHub\\int-a-coder\\LearningPlatform\\LearningPlatform\\LearningPlatform.csproj",
         "projectName": "LearningPlatform",
-        "projectPath": "/Users/abdelrahman/Documents/DEPI copy1/DEPI/C#/MVC/FINALPROJECT/LearningPlatform/LearningPlatform/LearningPlatform.csproj",
-        "packagesPath": "/Users/abdelrahman/.nuget/packages/",
-        "outputPath": "/Users/abdelrahman/Documents/DEPI copy1/DEPI/C#/MVC/FINALPROJECT/LearningPlatform/LearningPlatform/obj/",
+        "projectPath": "C:\\Users\\Lenovo\\Documents\\GitHub\\int-a-coder\\LearningPlatform\\LearningPlatform\\LearningPlatform.csproj",
+        "packagesPath": "C:\\Users\\Lenovo\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Lenovo\\Documents\\GitHub\\int-a-coder\\LearningPlatform\\LearningPlatform\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/abdelrahman/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\Lenovo\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -80,7 +87,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.401/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
