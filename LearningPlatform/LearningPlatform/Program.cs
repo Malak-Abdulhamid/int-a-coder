@@ -59,17 +59,24 @@ builder.Services.AddControllersWithViews(options =>
 
 var app = builder.Build();
 
-// Development startup seeding (idempotent, safely guarded against placeholder connection strings)
-if (app.Environment.IsDevelopment() && !connectionString.Contains("YOUR_SERVER", StringComparison.OrdinalIgnoreCase))
+// Optional one-time production database seeding
+if (builder.Configuration.GetValue<bool>("SeedData:Enabled"))
 {
     try
     {
         using var scope = app.Services.CreateScope();
-        await DbInitializer.SeedAsync(scope.ServiceProvider);
+
+        await DbInitializer.SeedAsync(
+            scope.ServiceProvider,
+            builder.Configuration
+        );
+
+        app.Logger.LogInformation("Database seeding completed.");
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Development DbInitializer.SeedAsync skipped or failed. Verify DefaultConnection and migrations.");
+        app.Logger.LogError(ex, "Database seeding failed.");
+        throw;
     }
 }
 
