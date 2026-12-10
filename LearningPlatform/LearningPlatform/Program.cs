@@ -5,6 +5,25 @@ using LearningPlatform.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+if (args.Length > 0 && args[0] == "--make-admin-hash")
+{
+    var hasher = new PasswordHasher<IdentityUser>();
+
+    Console.Write("Enter Admin 1 password: ");
+    var password1 = Console.ReadLine();
+
+    Console.Write("Enter Admin 2 password: ");
+    var password2 = Console.ReadLine();
+
+    Console.WriteLine("ADMIN1 HASH:");
+    Console.WriteLine(hasher.HashPassword(new IdentityUser(), password1!));
+
+    Console.WriteLine("ADMIN2 HASH:");
+    Console.WriteLine(hasher.HashPassword(new IdentityUser(), password2!));
+
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add EF Core + SQL Server
