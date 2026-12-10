@@ -1,0 +1,78 @@
+@model TakeQuizViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Breadcrumb"] = Model.QuizType == "Module" ? "Mandatory Module Quiz" : "Optional Lesson Quiz";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName &middot; @(Model.QuizType == "Module" ? "Mandatory Module Quiz" : "Optional Lesson Quiz")</p>
+    <h1>@Model.Title</h1>
+    <div class="row mt-3">
+        <span class="badge badge-info">@Model.Questions.Count questions &middot; @Model.TotalMarks marks</span>
+        <span class="badge badge-warning">
+            Attempt @Model.AttemptNumber@(Model.MaxAttempts.HasValue ? $" of {Model.MaxAttempts}" : " (unlimited)")
+        </span>
+    </div>
+</section>
+
+<form method="post" asp-area="Student" asp-controller="Assessments" asp-action="TakeQuiz" class="stack-lg">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="QuizId" />
+    <input type="hidden" asp-for="QuizType" />
+    <input type="hidden" asp-for="Title" />
+    <input type="hidden" asp-for="ReturnModuleId" />
+
+    @for (var i = 0; i < Model.Questions.Count; i++)
+    {
+        var q = Model.Questions[i];
+        <section class="quiz-question">
+            <input type="hidden" name="Questions[@i].QuestionId" value="@q.QuestionId" />
+            <input type="hidden" name="Questions[@i].QuestionType" value="@q.QuestionType" />
+            <div class="row" style="justify-content:space-between">
+                <h2 class="h3">@q.Order. @q.Prompt</h2>
+                <span class="meta">@q.Marks marks &middot; @q.QuestionType</span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(q.CodeSnippet))
+            {
+                <pre class="quiz-code">@q.CodeSnippet</pre>
+            }
+
+            @if (q.QuestionType == "MCQ")
+            {
+                <div class="quiz-choices">
+                    @for (var c = 0; c < q.Choices.Count; c++)
+                    {
+                        var choice = q.Choices[c];
+                        <label class="quiz-choice">
+                            <input type="radio" name="Questions[@i].SelectedAnswer" value="@choice"
+                                   checked="@(q.SelectedAnswer == choice)" />
+                            <span>@choice</span>
+                        </label>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="form-group mt-3">
+                    <label class="form-label" for="q-@i">Your written answer</label>
+                    <textarea id="q-@i" class="form-control" name="Questions[@i].SelectedAnswer" rows="4"
+                              placeholder="Type your explanation or code here...">@q.SelectedAnswer</textarea>
+                    <span class="form-hint">Written questions are reviewed manually by your teacher or teaching assistant.</span>
+                </div>
+            }
+        </section>
+    }
+
+    <div class="row">
+        <button type="submit" class="btn btn-primary btn-lg">Submit quiz &rarr;</button>
+        @if (Model.ReturnModuleId.HasValue)
+        {
+            <a class="btn btn-secondary" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@Model.ReturnModuleId">Back to module</a>
+        }
+    </div>
+</form>

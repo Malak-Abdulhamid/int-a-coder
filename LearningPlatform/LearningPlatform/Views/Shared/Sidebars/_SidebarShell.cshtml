@@ -1,0 +1,56 @@
+@model SidebarViewModel
+@{
+    var active = ViewData["ActiveNav"] as string ?? "Dashboard";
+}
+<aside class="sidebar" id="app-sidebar" aria-label="@Model.RoleLabel navigation">
+    <button type="button" class="icon-btn sidebar-close" data-sidebar-close aria-label="Close navigation">
+        <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("close")" />
+    </button>
+
+    <a class="brand sidebar-brand" asp-area="@Model.Area" asp-controller="Dashboard" asp-action="Index" aria-label="int(a) coder home">
+        <span class="brand-mark">&lt;/&gt;</span><partial name="~/Views/Shared/Partials/_BrandLogo.cshtml" />
+    </a>
+
+    <div class="sidebar-workspace">
+        <p class="eyebrow">Your workspace</p>
+        <p class="sidebar-role">@Model.RoleLabel</p>
+    </div>
+
+    <nav>
+        <ul class="side-nav">
+            @foreach (var link in Model.Links)
+            {
+                var isActive = string.Equals(active, link.Label, StringComparison.OrdinalIgnoreCase);
+                var targetArea = link.AreaOverride ?? Model.Area;
+                var href = link.Controller is null
+                    ? "#"
+                    : Url.Action(link.Action, link.Controller, new { area = targetArea }) ?? "#";
+                <li>
+                    <a class="side-link @(isActive ? "is-active" : null)" href="@href"
+                       title="@link.Label" aria-current="@(isActive ? "page" : null)">
+                        <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@link.Icon" />
+                        <span class="side-label">@link.Label</span>
+                        @if (link.Count is > 0)
+                        {
+                            <span class="count-badge" aria-label="@link.Count new">@link.Count</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+    <div class="sidebar-help">
+        <h3>A little help, a big step.</h3>
+        <p>Questions? The int(a) coder team is here for you.</p>
+        <a href="#">Help &amp; support &rarr;</a>
+    </div>
+
+    <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="sidebar-signout" title="Sign out">
+            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("signout")" />
+            <span>Sign out</span>
+        </button>
+    </form>
+</aside>

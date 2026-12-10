@@ -1,0 +1,122 @@
+@{
+    // Set by each Area's _ViewStart.cshtml
+    var role = ViewData["Role"] as string ?? "Workspace";
+    var sidebar = ViewData["Sidebar"] as string;
+    var breadcrumb = ViewData["Breadcrumb"] as string ?? ViewData["Title"] as string;
+
+    // TODO: Backend — replace with current user data (display name, initials, unread count, notifications).
+    var userName = ViewData["UserDisplayName"] as string ?? "Dina Farouk";
+    var userAvatarUrl = ViewData["UserAvatarUrl"] as string;
+    var initials = string.Concat(userName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+    var notifications = ViewData["Notifications"] as List<NotificationItemViewModel> ?? new List<NotificationItemViewModel>
+    {
+        new() { Id = 1, Title = "The next module is ready", Message = "Python Foundations · New lessons are available.", TimeAgo = "5 min ago" },
+        new() { Id = 2, Title = "Changes saved", Message = "Your account details are up to date.", TimeAgo = "1 h ago", IsRead = true }
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @role · int(a) coder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iceland&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="dashboard">
+<div class="app-shell">
+    @if (!string.IsNullOrEmpty(sidebar))
+    {
+        <partial name="@sidebar" />
+    }
+    <div class="sidebar-overlay" data-sidebar-close></div>
+
+    <div class="app-main">
+        <header class="topbar">
+            <button type="button" class="icon-btn topbar-menu" data-sidebar-toggle aria-expanded="false" aria-controls="app-sidebar" aria-label="Toggle navigation">
+                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("menu")" />
+            </button>
+
+            <ol class="breadcrumb" aria-label="Breadcrumb">
+                <li>@role</li>
+                @if (!string.IsNullOrEmpty(breadcrumb))
+                {
+                    <li aria-current="page">@breadcrumb</li>
+                }
+            </ol>
+
+            <form class="topbar-search" role="search" method="get" action="#">
+                <label class="sr-only" for="topbar-search-input">Search</label>
+                <div class="input-group">
+                    <span class="input-icon"><partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("search")" /></span>
+                    <input id="topbar-search-input" class="form-control" type="search" name="q" placeholder="Search courses or references" />
+                </div>
+            </form>
+
+            <div class="topbar-actions">
+                <span class="topbar-meta">Academic year 2026–27</span>
+
+                <partial name="~/Views/Shared/Partials/_NotificationDropdown.cshtml" model="notifications" />
+
+                <div class="dropdown" data-dropdown>
+                    <button type="button" class="profile-trigger" data-dropdown-toggle aria-haspopup="menu" aria-expanded="false">
+                        <span class="avatar" style="overflow:hidden;padding:0">
+                            @if (!string.IsNullOrWhiteSpace(userAvatarUrl))
+                            {
+                                <img src="@userAvatarUrl" alt="@userName" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                                <span style="display:none">@initials</span>
+                            }
+                            else
+                            {
+                                @initials
+                            }
+                        </span>
+                        <span class="profile-name">@userName</span>
+                        <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("chevron-down")" />
+                    </button>
+                    <div class="dropdown-menu" role="menu" hidden>
+                        <a class="dropdown-item" role="menuitem" href="#">
+                            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("settings")" /> Profile &amp; settings
+                        </a>
+                        <a class="dropdown-item" role="menuitem" href="#">
+                            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("info")" /> Help &amp; support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item" role="menuitem">
+                                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("signout")" /> Sign out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-content" id="main">
+            @if (TempData["AlertTitle"] is string dashAlertTitle && !string.IsNullOrWhiteSpace(dashAlertTitle))
+            {
+                <div class="mb-4">
+                    <partial name="~/Views/Shared/Partials/_AlertBanner.cshtml"
+                             model="@(new AlertBannerViewModel { Type = TempData["AlertType"] as string ?? "info", Title = dashAlertTitle, Message = TempData["AlertMessage"] as string ?? string.Empty, Dismissible = true })" />
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<script src="~/js/ui.js" asp-append-version="true"></script>
+@if (TempData["ToastMessage"] is string dashToastMsg && !string.IsNullOrWhiteSpace(dashToastMsg))
+{
+    <div data-server-toast data-toast-type="@(TempData["ToastType"] as string ?? "success")" data-toast-message="@dashToastMsg" hidden></div>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

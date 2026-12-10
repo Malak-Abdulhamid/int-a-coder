@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Breadcrumb"] = "Dashboard";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+
+<section class="page-header">
+    <p class="eyebrow">Teaching Assistant workspace</p>
+    <h1>Dashboard</h1>
+    <p class="text-muted">Placeholder — the Teaching Assistant dashboard is built in a later checkpoint.</p>
+</section>
+
+<partial name="~/Views/Shared/Partials/_EmptyState.cshtml" model="@(new EmptyStateViewModel { Title = "Nothing here yet", Message = "Your Teaching Assistant dashboard content will appear here.", IconName = "grid" })" />

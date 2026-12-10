@@ -1,0 +1,45 @@
+@model GuardianNotificationsViewModel
+@{
+    ViewData["Title"] = "Activity & Notifications";
+    ViewData["Breadcrumb"] = "Activity & Notifications";
+    ViewData["ActiveNav"] = "Activity & Notifications";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <p class="eyebrow">Guardian workspace</p>
+            <h1>Activity &amp; Notifications</h1>
+            <p class="text-muted">@Model.UnreadCount unread</p>
+        </div>
+        @if (Model.UnreadCount > 0)
+        {
+            <form method="post" asp-area="Guardian" asp-controller="Notifications" asp-action="MarkAllRead">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-secondary btn-sm">Mark all as read</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="card" style="padding:0">
+    <ul class="notif-page-list">
+        @foreach (var n in Model.Notifications)
+        {
+            <li class="notif-page-item @(n.IsRead ? null : "is-unread")">
+                <div>
+                    <p><strong>@n.Title</strong> @if (!n.IsRead) { <span class="badge badge-info">New</span> }</p>
+                    <p class="meta mt-3">@n.Message</p>
+                    <span class="meta">@n.TimeAgo</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(n.TargetUrl))
+                {
+                    <a class="btn btn-secondary btn-sm" href="@n.TargetUrl">View &rarr;</a>
+                }
+            </li>
+        }
+    </ul>
+</section>

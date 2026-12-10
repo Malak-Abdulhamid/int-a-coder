@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Page not found";
+}
+<section class="error-page">
+    <div class="error-card">
+        <div class="error-card-head">
+            <span class="brand"><span class="brand-mark">&lt;/&gt;</span><partial name="~/Views/Shared/Partials/_BrandLogo.cshtml" /></span>
+            <span class="badge badge-neutral">Not found</span>
+        </div>
+        <div class="error-code">
+            <span>404</span>
+            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("compass-off")" />
+        </div>
+        <h1>This page took a different path.</h1>
+        <p>We couldn’t find the page you requested. The link may be outdated or the page may have moved.</p>
+        <div class="row">
+            <a class="btn btn-primary" href="@Url.Action("Index", "Home", new { area = "" })">Go to dashboard</a>
+            <a class="btn btn-secondary" href="#">Browse courses</a>
+        </div>
+        <span class="meta">Check the address or use the main navigation. We don’t reveal whether a private course or account exists.</span>
+    </div>
+</section>

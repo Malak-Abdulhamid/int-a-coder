@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+<section class="error-page">
+    <div class="error-card">
+        <div class="error-card-head">
+            <span class="brand"><span class="brand-mark">&lt;/&gt;</span><partial name="~/Views/Shared/Partials/_BrandLogo.cshtml" /></span>
+            <span class="badge badge-neutral">Restricted access</span>
+        </div>
+        <div class="error-code">
+            <span>403</span>
+            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("shield")" />
+        </div>
+        <h1>This space isn’t part of your role.</h1>
+        <p>You don’t have permission to view this page. Return to your workspace, or contact support if you think your access should be different.</p>
+        <div class="row">
+            <a class="btn btn-primary" href="@Url.Action("Index", "Home", new { area = "" })">Back to workspace</a>
+            <a class="btn btn-secondary" href="#">Contact support</a>
+        </div>
+        <span class="meta">No restricted record details are shown.</span>
+    </div>
+</section>

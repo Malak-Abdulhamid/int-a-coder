@@ -1,0 +1,63 @@
+@model AdminRefundRequestsViewModel
+@{
+    ViewData["Title"] = "Refund Requests";
+    ViewData["Breadcrumb"] = "Refund Requests";
+    ViewData["ActiveNav"] = "Refund Requests";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Module-by-module refunds (UC-23)</p>
+    <h1>Refund Requests</h1>
+    <p class="text-muted">Progressive modules: 7-day refund window &middot; Fully Recorded modules: 24-hour refund window. All amounts in EGP.</p>
+</section>
+
+<div class="tabs mb-4">
+    @foreach (var tab in new[] { "All", "Pending", "Approved", "Rejected" })
+    {
+        <a class="tab @(Model.StatusFilter == tab ? "is-active" : null)" asp-area="Admin" asp-controller="Refunds" asp-action="Index" asp-route-status="@tab">@tab</a>
+    }
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Ref</th><th>Student</th><th>Course &amp; Module</th><th>Amount</th><th>Window</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Requests)
+            {
+                <tr>
+                    <td><strong>#@r.RefundRequestId</strong><br /><span class="meta">@r.ProviderReference</span></td>
+                    <td>@r.StudentName</td>
+                    <td>@r.CourseName<br /><span class="meta">@r.ModuleName (@r.ReleaseType)</span></td>
+                    <td><strong>@r.AmountEgp.ToString("N0") EGP</strong></td>
+                    <td><span class="badge @(r.IsWithinRefundWindow ? "badge-success" : "badge-danger")">@(r.IsWithinRefundWindow ? "Within window" : "Expired")</span></td>
+                    <td class="meta">@r.Reason</td>
+                    <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(r.Status)" /></td>
+                    <td>
+                        @if (r.Status == "Pending")
+                        {
+                            <div class="row">
+                                <form method="post" asp-area="Admin" asp-controller="Refunds" asp-action="Decide">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="refundRequestId" value="@r.RefundRequestId" />
+                                    <input type="hidden" name="decision" value="Approved" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                                </form>
+                                <form method="post" asp-area="Admin" asp-controller="Refunds" asp-action="Decide">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="refundRequestId" value="@r.RefundRequestId" />
+                                    <input type="hidden" name="decision" value="Rejected" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="meta">Decided</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

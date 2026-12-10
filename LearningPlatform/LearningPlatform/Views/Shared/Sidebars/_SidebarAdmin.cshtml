@@ -1,0 +1,24 @@
+@using LearningPlatform.Services.Interfaces
+@* Admin sidebar — all 10 links wired to real Admin Area controllers. *@
+@{
+    var counts = ViewData["SidebarCounts"] as SidebarCounts ?? new SidebarCounts();
+    var model = new SidebarViewModel
+    {
+        Area = "Admin",
+        RoleLabel = "Admin",
+        Links = new List<SidebarLinkViewModel>
+        {
+            new("Dashboard", "grid", "Dashboard"),
+            new("Paid Course Approval Queue", "check-circle", "Approvals", counts.PendingApprovals),
+            new("Courses & Lifecycle", "book", "Courses"),
+            new("Complaints", "message", "Complaints", counts.OpenComplaints),
+            new("Review Moderation", "star", "Reviews"),
+            new("Refund Requests", "refund", "Refunds", counts.PendingRefunds),
+            new("Payments & Transactions", "chart", "Payments"),
+            new("Payout Monitoring", "payout", "Payouts"),
+            new("Users", "users", "Users"),
+            new("Settings", "settings", "Settings"),
+        }
+    };
+}
+<partial name="~/Views/Shared/Sidebars/_SidebarShell.cshtml" model="model" />

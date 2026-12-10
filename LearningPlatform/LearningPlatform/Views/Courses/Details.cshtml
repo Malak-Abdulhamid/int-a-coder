@@ -1,0 +1,215 @@
+@model CourseDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var teacherInitials = string.Concat(Model.TeacherName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+    var totalLessons = Model.Modules.Sum(m => m.Lessons.Count);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+}
+
+<nav aria-label="Breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+        <li><a asp-controller="Courses" asp-action="Index">Courses</a></li>
+        <li aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<section class="page-header">
+    <h1>@Model.Name</h1>
+    <p class="text-muted">@Model.Grade &middot; @Model.Term &middot; @Model.EnrolledCount students enrolled</p>
+</section>
+
+<div class="details-layout">
+    <div class="stack-lg">
+        <section class="details-hero">
+            <div class="row">
+                <span class="badge badge-neutral">@Model.Grade</span>
+                <span class="badge badge-neutral">&#9733; @Model.AverageRating.ToString("0.0") &middot; @Model.ReviewCount reviews</span>
+            </div>
+            <h2>From your first line to your first real project.</h2>
+            <p>@Model.Description</p>
+            <div class="instructor-row">
+                <span class="avatar" aria-hidden="true" style="overflow:hidden;padding:0">
+                    @if (!string.IsNullOrWhiteSpace(Model.TeacherAvatarUrl))
+                    {
+                        <img src="@Model.TeacherAvatarUrl" alt="@Model.TeacherName" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                        <span style="display:none">@teacherInitials</span>
+                    }
+                    else
+                    {
+                        @teacherInitials
+                    }
+                </span>
+                <span>@Model.TeacherName &middot; Computer Science educator</span>
+            </div>
+        </section>
+
+        <section class="stack" id="modules">
+            <div>
+                <h2>Your complete course path</h2>
+                <p class="meta mt-3">@Model.Modules.Count modules &middot; @totalLessons lessons &middot; Enroll or purchase module by module</p>
+            </div>
+
+            @foreach (var module in Model.Modules.OrderBy(m => m.ModuleOrder))
+            {
+                <article class="module-card">
+                    <div class="module-card-top">
+                        <div>
+                            <p class="eyebrow">Module @module.ModuleOrder &middot; @module.Lessons.Count lessons</p>
+                            <h3 class="mt-3">@module.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(module.Description))
+                            {
+                                <p class="text-muted mt-3">@module.Description</p>
+                            }
+                            <div class="row mt-3">
+                                <span class="badge badge-info">@module.ReleaseTypeLabel</span>
+                                <span class="badge badge-warning">@module.RefundWindowLabel</span>
+                                @if (module.HasMandatoryQuiz)
+                                {
+                                    <span class="badge badge-neutral">Mandatory module quiz</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="module-price-col">
+                            <span class="course-price">@module.PriceDisplay</span>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                if (module.IsEnrolled)
+                                {
+                                    <a class="btn btn-secondary btn-sm"
+                                       asp-area="Student"
+                                       asp-controller="Learning"
+                                       asp-action="Module"
+                                       asp-route-moduleId="@module.ModuleId">Go to Module &rarr;</a>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-area="Student" asp-controller="Courses" asp-action="Enroll" data-enroll-form>
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="moduleId" value="@module.ModuleId" />
+                                        <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Courses", new { area = "", id = Model.CourseId })" />
+                                        <button type="submit" class="btn btn-primary btn-sm">Enroll Free</button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <a class="btn btn-primary btn-sm"
+                                   asp-area=""
+                                   asp-controller="Account"
+                                   asp-action="Login"
+                                   asp-route-returnUrl="@Url.Action("Details", "Courses", new { area = "", id = Model.CourseId })">Enroll Free</a>
+                            }
+                        </div>
+                    </div>
+
+                    <ol class="module-lessons">
+                        @foreach (var lesson in module.Lessons.OrderBy(l => l.LessonOrder))
+                        {
+                            <li class="module-lesson-item">
+                                <span><strong>@lesson.LessonOrder.</strong> @lesson.Title</span>
+                                <span class="lesson-tags">
+                                    @if (lesson.HasQuiz)
+                                    {
+                                        <span class="badge badge-neutral">Optional quiz</span>
+                                    }
+                                    @if (lesson.HasAssignment)
+                                    {
+                                        <span class="badge badge-neutral">Assignment</span>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ol>
+                </article>
+            }
+        </section>
+
+        <section class="stack" id="reviews">
+            <div class="section-head" style="margin-bottom:0">
+                <div>
+                    <h2>Student reviews</h2>
+                    <p class="meta">&#9733; @Model.AverageRating.ToString("0.0") average &middot; @Model.ReviewCount ratings</p>
+                </div>
+            </div>
+
+            @if (Model.Reviews.Count == 0)
+            {
+                <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+                         model="@(new EmptyStateViewModel { Title = "No reviews yet", Message = "Be the first student to review this course after enrolling.", IconName = "star" })" />
+            }
+            else
+            {
+                @foreach (var review in Model.Reviews)
+                {
+                    <article class="review-card">
+                        <div class="review-head">
+                            <div>
+                                <strong>@review.StudentName</strong>
+                                <span class="meta"> &middot; @review.CreatedAt.ToString("dd MMM yyyy")@(review.IsEdited ? " · Edited" : "")</span>
+                            </div>
+                            <span class="review-stars" aria-label="@review.RatingValue out of 5 stars">
+                                @(new string('★', review.RatingValue))@(new string('☆', Math.Max(0, 5 - review.RatingValue)))
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(review.WrittenReview))
+                        {
+                            <p>@review.WrittenReview</p>
+                        }
+                    </article>
+                }
+            }
+        </section>
+    </div>
+
+    <aside class="details-sidebar">
+        <div class="card card-feature">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <div style="width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;margin-bottom:16px">
+                    <img src="@Model.ImageUrl" alt="@Model.Name" class="course-cover-img" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';" />
+                </div>
+                <div class="code-banner @(Model.BannerTone == "peach" ? "is-peach" : null)" style="display:none;flex-direction:column">
+                    <div class="code-banner-top">
+                        <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span class="code-lang">@Model.LanguageTag</span>
+                    </div>
+                    <pre>@Model.CodeSnippet</pre>
+                </div>
+            }
+            else
+            {
+                <div class="code-banner @(Model.BannerTone == "peach" ? "is-peach" : null)">
+                    <div class="code-banner-top">
+                        <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span class="code-lang">@Model.LanguageTag</span>
+                    </div>
+                    <pre>@Model.CodeSnippet</pre>
+                </div>
+            }
+
+            <p class="summary-price">@Model.StartingPriceDisplay</p>
+            <p class="meta">Pay per module in EGP. Start with any free module first.</p>
+
+            <a class="btn btn-primary btn-block mt-4" href="#modules">Choose a module &rarr;</a>
+
+            <ul class="summary-list">
+                <li>&#10003; @Model.Modules.Count modules &middot; @totalLessons lessons</li>
+                <li>&#10003; Optional practice quizzes &amp; assignments</li>
+                <li>&#10003; Mandatory module quiz per module</li>
+                <li>&#10003; @Model.EnrolledCount students enrolled</li>
+            </ul>
+        </div>
+
+        <div class="policy-box">
+            <h3>Refund windows</h3>
+            <p class="meta">
+                <strong>Progressive modules:</strong> 7-day refund window.<br />
+                <strong>Fully Recorded modules:</strong> 24-hour refund window.
+            </p>
+        </div>
+    </aside>
+</div>

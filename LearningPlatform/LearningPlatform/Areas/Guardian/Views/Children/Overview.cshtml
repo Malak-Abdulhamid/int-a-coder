@@ -1,0 +1,68 @@
+@model ChildAcademicOverviewViewModel
+@{
+    ViewData["Title"] = $"{Model.StudentName} · Academic Overview";
+    ViewData["Breadcrumb"] = $"Children / {Model.StudentName}";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Verified linked child &middot; Read-only overview</p>
+    <h1>@Model.StudentName</h1>
+    <p class="text-muted">@Model.StudyYear@(string.IsNullOrWhiteSpace(Model.School) ? "" : $" · {Model.School}")</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-4">
+        <div class="metric-card"><p class="meta">Enrolled courses</p><p class="metric-value">@Model.EnrolledCoursesCount</p></div>
+        <div class="metric-card"><p class="meta">Overall progress</p><p class="metric-value">@Model.OverallProgressPercent%</p></div>
+        <div class="metric-card"><p class="meta">Completed lessons</p><p class="metric-value">@Model.CompletedLessonsCount</p></div>
+        <div class="metric-card"><p class="meta">Pending grades</p><p class="metric-value">@Model.PendingGradesCount</p></div>
+    </section>
+
+    <div class="guardian-split">
+        <section class="card stack">
+            <div class="card-header">
+                <h2 class="h3">Courses &amp; progress</h2>
+                <a class="meta" asp-area="Guardian" asp-controller="Progress" asp-action="Index" asp-route-studentId="@Model.StudentId">Full progress &rarr;</a>
+            </div>
+            @foreach (var c in Model.Courses)
+            {
+                <div class="activity-row">
+                    <div class="row" style="justify-content:space-between">
+                        <strong>@c.CourseName</strong>
+                        <span class="meta"><strong>@c.ProgressPercent%</strong></span>
+                    </div>
+                    <p class="meta">@c.TeacherName &middot; @c.CompletedModules / @c.TotalModules modules</p>
+                    <div class="progress mt-3"><div class="progress-bar" style="width: @c.ProgressPercent%"></div></div>
+                </div>
+            }
+        </section>
+
+        <section class="card stack">
+            <div class="card-header">
+                <h2 class="h3">Recent grades</h2>
+                <a class="meta" asp-area="Guardian" asp-controller="Grades" asp-action="Index" asp-route-studentId="@Model.StudentId">All grades &rarr;</a>
+            </div>
+            @foreach (var g in Model.RecentGrades)
+            {
+                <div class="activity-row">
+                    <div class="row" style="justify-content:space-between">
+                        <strong>@g.Title</strong>
+                        @if (g.IsPendingManualGrading)
+                        {
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Pending", "warning"))" />
+                        }
+                        else
+                        {
+                            <span class="badge badge-success">@g.Grade / @g.MaxGrade</span>
+                        }
+                    </div>
+                    <p class="meta">@g.CourseName &middot; @g.AssessmentType</p>
+                </div>
+            }
+        </section>
+    </div>
+</div>

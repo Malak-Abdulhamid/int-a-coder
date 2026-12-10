@@ -1,0 +1,108 @@
+@model AssignmentSubmissionsQueueViewModel
+@{
+    ViewData["Title"] = "Submissions & Grading";
+    ViewData["Breadcrumb"] = "Submissions & Grading";
+    ViewData["ActiveNav"] = "Submissions & Grading";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <p class="eyebrow">Grading queue</p>
+            <h1>Submissions &amp; Grading</h1>
+        </div>
+        @if (Model.FirstPendingQuizAttemptId.HasValue)
+        {
+            <a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Grading" asp-action="Quiz" asp-route-attemptId="@Model.FirstPendingQuizAttemptId.Value">Manual Quiz Grading &rarr;</a>
+        }
+    </div>
+</section>
+
+<div class="tabs mb-4" role="tablist">
+    @foreach (var tab in new[] { "All", "Submitted", "Graded" })
+    {
+        var active = string.Equals(Model.StatusFilter, tab, StringComparison.OrdinalIgnoreCase);
+        <a class="tab @(active ? "is-active" : null)" asp-area="Teacher" asp-controller="Grading" asp-action="Assignments" asp-route-status="@tab">@tab</a>
+    }
+</div>
+
+<div class="stack-lg">
+    <section class="stack">
+        <div class="row" style="justify-content:space-between">
+            <h2 class="h3">Written Quiz Submissions (@Model.QuizSubmissions.Count)</h2>
+        </div>
+
+        @if (Model.QuizSubmissions.Count == 0)
+        {
+            <div class="card">
+                <p class="meta">No written quiz submissions match the selected filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>Student</th><th>Course</th><th>Quiz</th><th>Type</th><th>Submitted</th><th>Status</th><th>Score</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var q in Model.QuizSubmissions)
+                        {
+                            <tr>
+                                <td><strong>@q.StudentName</strong></td>
+                                <td class="meta">@q.CourseTitle</td>
+                                <td>@q.QuizTitle</td>
+                                <td class="meta">@q.QuizType</td>
+                                <td class="meta">@q.SubmittedAt.ToString("dd MMM yyyy, HH:mm")</td>
+                                <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(q.Status == "Graded" ? new StatusBadgeViewModel("Graded", "success") : new StatusBadgeViewModel("Submitted", "warning"))" /></td>
+                                <td>@q.ScoreDisplay</td>
+                                <td>
+                                    <a class="btn btn-primary btn-sm" href="@Url.Action("Quiz", "Grading", new { area = "Teacher", attemptId = q.AttemptId })">
+                                        @(q.Status == "Graded" ? "Review" : "Grade →")
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="stack">
+        <div class="row" style="justify-content:space-between">
+            <h2 class="h3">Assignment Submissions (@Model.Submissions.Count)</h2>
+        </div>
+
+        @if (Model.Submissions.Count == 0)
+        {
+            <div class="card">
+                <p class="meta">No assignment submissions match the selected filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>Student</th><th>Course</th><th>Assignment</th><th>Status</th><th>Grade</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Submissions)
+                        {
+                            <tr>
+                                <td><strong>@s.StudentName</strong></td>
+                                <td class="meta">@s.CourseName</td>
+                                <td>@s.AssignmentTitle</td>
+                                <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(s.Status == "Graded" ? new StatusBadgeViewModel("Graded", "success") : new StatusBadgeViewModel("Submitted", "warning"))" /></td>
+                                <td>@(s.Grade.HasValue ? $"{s.Grade:0.##} / {s.MaxGrade:0.##}" : "—")</td>
+                                <td><a class="btn btn-primary btn-sm" asp-area="Teacher" asp-controller="Grading" asp-action="GradeAssignment" asp-route-submissionId="@s.SubmissionId">@(s.Status == "Graded" ? "Review" : "Grade →")</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

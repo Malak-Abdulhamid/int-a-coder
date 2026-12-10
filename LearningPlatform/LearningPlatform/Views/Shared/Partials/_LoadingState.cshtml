@@ -1,0 +1,17 @@
+@model int?
+@* Skeleton loading state. Model = number of skeleton cards (default 3). *@
+@{
+    var count = Model is > 0 ? Model.Value : 3;
+}
+<div class="grid grid-3" role="status" aria-live="polite" aria-busy="true">
+    <span class="sr-only">Loading…</span>
+    @for (var i = 0; i < count; i++)
+    {
+        <div class="loading-card" aria-hidden="true">
+            <div class="skeleton skeleton-block"></div>
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line" style="width: 70%"></div>
+        </div>
+    }
+</div>

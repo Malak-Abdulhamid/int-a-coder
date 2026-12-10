@@ -1,0 +1,62 @@
+@model GuardianCoursesProgressViewModel
+@{
+    ViewData["Title"] = "Courses & Progress";
+    ViewData["Breadcrumb"] = "Courses & Progress";
+    ViewData["ActiveNav"] = "Courses & Progress";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Guardian workspace &middot; Read-only</p>
+    <h1>Courses &amp; Progress</h1>
+    <p class="text-muted">Follow your verified linked child’s enrolled courses and module completion.</p>
+</section>
+
+@if (Model.LinkedChildren.Count > 0)
+{
+    <div class="child-switcher-bar" role="tablist" aria-label="Select child">
+        @foreach (var child in Model.LinkedChildren)
+        {
+            var active = Model.SelectedStudentId == child.StudentId;
+            <a class="tab @(active ? "is-active" : null)" asp-area="Guardian" asp-controller="Progress" asp-action="Index" asp-route-studentId="@child.StudentId">@child.FullName</a>
+        }
+    </div>
+}
+
+@if (Model.Courses.Count == 0)
+{
+    <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+             model="@(new EmptyStateViewModel { Title = "No verified child selected", Message = "Link and verify a child account to monitor course progress.", ActionText = "Link Child", ActionUrl = Url.Action("Link", "Children", new { area = "Guardian" }), IconName = "book" })" />
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var c in Model.Courses)
+        {
+            var status = c.ProgressPercent >= 100 ? "Completed" : c.ProgressPercent > 0 ? "In Progress" : "Didn't Start";
+            <article class="card card-feature stack">
+                <div class="row" style="justify-content:space-between">
+                    <span class="badge badge-neutral">@c.Grade &middot; @c.Term</span>
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(status)" />
+                </div>
+                <div>
+                    <h2 class="h3">@c.CourseName</h2>
+                    <p class="meta">@c.TeacherName</p>
+                </div>
+                <div>
+                    <div class="row" style="justify-content:space-between">
+                        <span class="meta">@c.CompletedModules of @c.TotalModules modules</span>
+                        <strong>@c.ProgressPercent%</strong>
+                    </div>
+                    <div class="progress mt-3"><div class="progress-bar" style="width: @c.ProgressPercent%"></div></div>
+                </div>
+                @if (c.LastAccessed.HasValue)
+                {
+                    <p class="meta">Last active: @c.LastAccessed.Value.ToString("dd MMM yyyy")</p>
+                }
+            </article>
+        }
+    </div>
+}

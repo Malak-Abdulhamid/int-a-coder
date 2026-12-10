@@ -1,0 +1,150 @@
+@model CourseCurriculumViewModel
+@{
+    ViewData["Title"] = $"Curriculum · {Model.CourseName}";
+    ViewData["Breadcrumb"] = $"{Model.CourseName} / Curriculum";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Course wizard &middot; Step 2 of 3</p>
+    <h1>A clear path, one module at a time.</h1>
+    <p class="text-muted">@Model.CourseName &middot; Every module must include a mandatory module quiz (BR-07).</p>
+</section>
+
+<div class="wizard-steps">
+    <a class="wizard-step" asp-area="Teacher" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">&#10003; 1. Basics</a>
+    <span class="wizard-step is-active">2. Curriculum</span>
+    <a class="wizard-step" asp-area="Teacher" asp-controller="Courses" asp-action="PricingApproval" asp-route-id="@Model.CourseId">3. Pricing &amp; Approval</a>
+</div>
+
+<div class="stack-lg">
+    @foreach (var mod in Model.Modules.OrderBy(m => m.ModuleOrder))
+    {
+        <section class="curriculum-module stack">
+            <div class="row" style="justify-content:space-between">
+                <div>
+                    <p class="eyebrow">Module @mod.ModuleOrder &middot; @mod.ReleaseType &middot; @(mod.Price <= 0 ? "Free" : $"{mod.Price:N0} EGP")</p>
+                    <h2 class="h3 mt-3">@mod.Name</h2>
+                </div>
+                <div class="row">
+                    @if (mod.HasMandatoryQuiz)
+                    {
+                        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Mandatory quiz ready", "success"))" />
+                    }
+                    else
+                    {
+                        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Mandatory quiz missing", "danger"))" />
+                    }
+                </div>
+            </div>
+
+            <div>
+                @foreach (var lesson in mod.Lessons.OrderBy(l => l.LessonOrder))
+                {
+                    <div class="curriculum-lesson-row">
+                        <div>
+                            <strong>@lesson.LessonOrder. @lesson.Title</strong>
+                            <div class="row mt-3">
+                                <span class="badge @(lesson.HasVideo ? "badge-success" : "badge-warning")">@(lesson.HasVideo ? "YouTube video ready" : "Video missing")</span>
+                                @if (lesson.HasQuiz) { <span class="badge badge-neutral">Optional quiz</span> }
+                                @if (lesson.HasAssignment) { <span class="badge badge-neutral">Assignment</span> }
+                            </div>
+                        </div>
+                        <div class="row">
+                            <a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId" asp-route-moduleId="@mod.ModuleId">Edit lesson</a>
+                            <a class="btn btn-ghost btn-sm" asp-area="Teacher" asp-controller="Assessments" asp-action="QuizBuilder" asp-route-quizId="@lesson.QuizId" asp-route-quizType="Lesson" asp-route-parentId="@lesson.LessonId">Quiz</a>
+                            <a class="btn btn-ghost btn-sm" asp-area="Teacher" asp-controller="Assessments" asp-action="AssignmentEditor" asp-route-assignmentId="@lesson.AssignmentId" asp-route-lessonId="@lesson.LessonId">Assignment</a>
+                            <form method="post" asp-area="Teacher" asp-controller="Lessons" asp-action="Delete" style="display:inline" onsubmit="return confirm('Delete this lesson?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="lessonId" value="@lesson.LessonId" />
+                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--color-danger)">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="row" style="justify-content:space-between">
+                <div class="row">
+                    <a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Lessons" asp-action="Edit" asp-route-moduleId="@mod.ModuleId">+ Add lesson</a>
+                    <a class="btn btn-primary btn-sm" asp-area="Teacher" asp-controller="Assessments" asp-action="QuizBuilder" asp-route-quizId="@mod.MandatoryQuizId" asp-route-quizType="Module" asp-route-parentId="@mod.ModuleId">
+                        @(mod.HasMandatoryQuiz ? "Edit mandatory module quiz" : "+ Add mandatory module quiz")
+                    </a>
+                </div>
+                <form method="post" asp-area="Teacher" asp-controller="Courses" asp-action="DeleteModule" style="display:inline" onsubmit="return confirm('Delete this module and all its lessons?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="moduleId" value="@mod.ModuleId" />
+                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--color-danger)">Delete module</button>
+                </form>
+            </div>
+        </section>
+    }
+
+    <section class="card stack">
+        <div>
+            <p class="eyebrow">Add new module</p>
+            <h2 class="h3 mt-3">Build your curriculum</h2>
+        </div>
+
+        <form method="post" asp-area="Teacher" asp-controller="Courses" asp-action="AddModule" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="NewModule.CourseId" value="@Model.CourseId" />
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="NewModule.Name"></label>
+                    <input class="form-control" asp-for="NewModule.Name" placeholder="e.g., Variables & Data Types" />
+                    <span class="form-error" asp-validation-for="NewModule.Name"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="NewModule.ModuleOrder"></label>
+                    <input class="form-control" asp-for="NewModule.ModuleOrder" type="number" min="1" max="500" />
+                    <span class="form-error" asp-validation-for="NewModule.ModuleOrder"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="NewModule.Description"></label>
+                <textarea class="form-control" asp-for="NewModule.Description" rows="2" placeholder="Briefly describe what students will learn in this module."></textarea>
+                <span class="form-error" asp-validation-for="NewModule.Description"></span>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="NewModule.ReleaseType"></label>
+                    <select class="form-select" asp-for="NewModule.ReleaseType">
+                        <option value="Progressive">Progressive</option>
+                        <option value="FullyRecorded">FullyRecorded</option>
+                    </select>
+                    <span class="form-error" asp-validation-for="NewModule.ReleaseType"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="NewModule.Price"></label>
+                    <input class="form-control" asp-for="NewModule.Price" type="number" min="0" max="100000" step="1" placeholder="0" />
+                    <span class="form-hint">Enter 0 for a free module.</span>
+                    <span class="form-error" asp-validation-for="NewModule.Price"></span>
+                </div>
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">+ Add module</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="row" style="justify-content:space-between">
+        <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">&larr; Basics</a>
+        <a class="btn btn-primary" asp-area="Teacher" asp-controller="Courses" asp-action="PricingApproval" asp-route-id="@Model.CourseId">Continue to Pricing &amp; Approval &rarr;</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

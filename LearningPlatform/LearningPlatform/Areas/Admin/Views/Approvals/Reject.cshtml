@@ -1,0 +1,49 @@
+@model CourseRejectionViewModel
+@{
+    ViewData["Title"] = $"Reject · {Model.CourseName}";
+    ViewData["Breadcrumb"] = $"Reject / {Model.CourseName}";
+    ViewData["ActiveNav"] = "Paid Course Approval Queue";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Course rejection &middot; @Model.TeacherName</p>
+    <h1>Reject &ldquo;@Model.CourseName&rdquo;</h1>
+    <p class="text-muted">Provide clear revision notes so the teacher can fix the issues and resubmit.</p>
+</section>
+
+<section class="card" style="max-width:720px">
+    <form method="post" asp-area="Admin" asp-controller="Approvals" asp-action="Reject" asp-route-id="@Model.CourseId" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="CourseId" />
+        <input type="hidden" asp-for="CourseName" />
+        <input type="hidden" asp-for="TeacherName" />
+
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="PrimaryReason"></label>
+            <select class="form-select" asp-for="PrimaryReason">
+                <option value="">Select primary reason...</option>
+                <option value="First lesson incomplete or broken video">First lesson incomplete or broken video</option>
+                <option value="Missing mandatory module quiz">Missing mandatory module quiz</option>
+                <option value="Missing teacher compliance acknowledgement">Missing teacher compliance acknowledgement</option>
+                <option value="Content quality or curriculum mismatch">Content quality or curriculum mismatch</option>
+            </select>
+            <span class="form-error" asp-validation-for="PrimaryReason"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="DetailedFeedback"></label>
+            <textarea class="form-control" asp-for="DetailedFeedback" rows="5" placeholder="Explain what needs to be updated before resubmitting..."></textarea>
+            <span class="form-error" asp-validation-for="DetailedFeedback"></span>
+        </div>
+
+        <div class="row">
+            <button type="submit" class="btn btn-danger">Confirm rejection</button>
+            <a class="btn btn-secondary" asp-area="Admin" asp-controller="Approvals" asp-action="Review" asp-route-id="@Model.CourseId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,43 @@
+@model TeacherNotificationsViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    ViewData["Breadcrumb"] = "Notifications";
+    ViewData["ActiveNav"] = "Notifications";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <p class="eyebrow">Teacher workspace</p>
+            <h1>Notifications</h1>
+            <p class="text-muted">@Model.UnreadCount unread</p>
+        </div>
+        @if (Model.UnreadCount > 0)
+        {
+            <form method="post" asp-area="Teacher" asp-controller="Notifications" asp-action="MarkAllRead">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-secondary btn-sm">Mark all as read</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="card" style="padding:0">
+    <ul class="notif-page-list">
+        @foreach (var n in Model.Notifications)
+        {
+            <li class="notif-page-item @(n.IsRead ? null : "is-unread")">
+                <div>
+                    <p><strong>@n.Title</strong></p>
+                    <p class="meta mt-3">@n.Message</p>
+                    <span class="meta">@n.TimeAgo</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(n.TargetUrl))
+                {
+                    <a class="btn btn-secondary btn-sm" href="@n.TargetUrl">Open &rarr;</a>
+                }
+            </li>
+        }
+    </ul>
+</section>

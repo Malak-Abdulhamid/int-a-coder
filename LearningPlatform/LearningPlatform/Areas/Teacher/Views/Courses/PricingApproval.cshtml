@@ -1,0 +1,80 @@
+@model CoursePricingApprovalViewModel
+@{
+    ViewData["Title"] = $"Pricing & Approval · {Model.CourseName}";
+    ViewData["Breadcrumb"] = $"{Model.CourseName} / Pricing & Approval";
+    ViewData["ActiveNav"] = "My Courses";
+    var ready = Model.HasFirstLessonPrepared && Model.AllModulesHaveMandatoryQuiz;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Course wizard &middot; Step 3 of 3</p>
+    <h1>Module pricing &amp; Admin approval</h1>
+    <p class="text-muted">Set each module’s price in EGP and release type. Paid courses require Admin approval before publication.</p>
+</section>
+
+<div class="wizard-steps">
+    <a class="wizard-step" asp-area="Teacher" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">&#10003; 1. Basics</a>
+    <a class="wizard-step" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@Model.CourseId">&#10003; 2. Curriculum</a>
+    <span class="wizard-step is-active">3. Pricing &amp; Approval</span>
+</div>
+
+<form method="post" asp-area="Teacher" asp-controller="Courses" asp-action="PricingApproval" asp-route-id="@Model.CourseId" class="teacher-split" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="CourseName" />
+    <input type="hidden" asp-for="HasFirstLessonPrepared" />
+    <input type="hidden" asp-for="AllModulesHaveMandatoryQuiz" />
+
+    <div class="stack-lg">
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <section class="card stack">
+            <h2 class="h3">Module-by-module pricing (EGP)</h2>
+            @for (var i = 0; i < Model.Modules.Count; i++)
+            {
+                <div class="grid grid-3" style="align-items:end;padding-top:12px;border-top:1px solid var(--color-divider)">
+                    <div>
+                        <input type="hidden" name="Modules[@i].ModuleId" value="@Model.Modules[i].ModuleId" />
+                        <input type="hidden" name="Modules[@i].Name" value="@Model.Modules[i].Name" />
+                        <strong>@Model.Modules[i].Name</strong>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="rel-@i">Release type</label>
+                        <select id="rel-@i" class="form-select" name="Modules[@i].ReleaseType">
+                            <option value="Progressive" selected="@(Model.Modules[i].ReleaseType == "Progressive")">Progressive (7-day hold)</option>
+                            <option value="FullyRecorded" selected="@(Model.Modules[i].ReleaseType == "FullyRecorded")">Fully Recorded (24-hour hold)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="price-@i">Price (EGP)</label>
+                        <input id="price-@i" class="form-control" type="number" min="0" step="any" name="Modules[@i].Price" value="@Model.Modules[i].Price" />
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="card stack">
+            <h2 class="h3">Teacher compliance acknowledgement</h2>
+            <label class="form-check">
+                <input asp-for="AcknowledgementAccepted" />
+                <span>I confirm I own or have rights to this content and understand the 7-day / 24-hour refund hold policies and 90% teacher share.</span>
+            </label>
+            <span class="form-error" asp-validation-for="AcknowledgementAccepted"></span>
+        </section>
+    </div>
+
+    <aside class="card card-mint card-feature stack">
+        <h2 class="h3">Readiness checklist</h2>
+        <p>@(Model.HasFirstLessonPrepared ? "✓" : "✗") At least the first lesson is prepared (UC-13)</p>
+        <p>@(Model.AllModulesHaveMandatoryQuiz ? "✓" : "✗") Every module has a mandatory quiz (BR-07)</p>
+        <button type="submit" class="btn btn-primary btn-block mt-3" disabled="@(!ready)">Submit for Admin approval</button>
+        <a class="btn btn-secondary btn-block" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@Model.CourseId">&larr; Back to curriculum</a>
+    </aside>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

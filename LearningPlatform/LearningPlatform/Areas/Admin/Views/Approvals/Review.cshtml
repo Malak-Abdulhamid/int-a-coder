@@ -1,0 +1,52 @@
+@model CourseApprovalReviewViewModel
+@{
+    ViewData["Title"] = $"Review · {Model.CourseName}";
+    ViewData["Breadcrumb"] = $"Approvals / {Model.CourseName}";
+    ViewData["ActiveNav"] = "Paid Course Approval Queue";
+    var canApprove = Model.HasFirstLessonPrepared && Model.AllModulesHaveMandatoryQuiz && Model.TeacherAcknowledgementAccepted;
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">@Model.TeacherName &middot; @Model.Grade &middot; @Model.Term</p>
+    <div class="row" style="justify-content:space-between">
+        <h1>@Model.CourseName</h1>
+        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(Model.Status)" />
+    </div>
+</section>
+
+<div class="admin-split">
+    <section class="card stack">
+        <h2 class="h3">Module-by-module pricing &amp; curriculum</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Module</th><th>Release Type</th><th>Price (EGP)</th><th>Lessons</th><th>Mandatory Quiz</th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model.Modules)
+                    {
+                        <tr>
+                            <td><strong>@m.Name</strong></td>
+                            <td><span class="badge badge-info">@m.ReleaseType</span></td>
+                            <td>@(m.PriceEgp <= 0 ? "Free" : $"{m.PriceEgp:N0} EGP")</td>
+                            <td>@m.LessonCount</td>
+                            <td>@(m.HasMandatoryQuiz ? "✓ Ready" : "✗ Missing")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="checklist-card stack">
+        <h2 class="h3">Decision checklist</h2>
+        <p class="checklist-item">@(Model.HasFirstLessonPrepared ? "✓" : "✗") At least first lesson prepared (UC-13)</p>
+        <p class="checklist-item">@(Model.AllModulesHaveMandatoryQuiz ? "✓" : "✗") Every module has a mandatory quiz (BR-07)</p>
+        <p class="checklist-item">@(Model.TeacherAcknowledgementAccepted ? "✓" : "✗") Teacher compliance acknowledgement saved</p>
+
+        <form method="post" asp-area="Admin" asp-controller="Approvals" asp-action="Approve" asp-route-id="@Model.CourseId" class="mt-3">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary btn-block" disabled="@(!canApprove)">Approve course</button>
+        </form>
+        <a class="btn btn-danger btn-block" asp-area="Admin" asp-controller="Approvals" asp-action="Reject" asp-route-id="@Model.CourseId">Reject with feedback</a>
+    </aside>
+</div>

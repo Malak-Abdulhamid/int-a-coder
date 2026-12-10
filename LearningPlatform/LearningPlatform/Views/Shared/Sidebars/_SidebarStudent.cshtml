@@ -1,0 +1,21 @@
+@using LearningPlatform.Services.Interfaces
+@* Student sidebar — all links wired to Student Area controllers (Course Catalog points to public /Courses). *@
+@{
+    var counts = ViewData["SidebarCounts"] as SidebarCounts ?? new SidebarCounts();
+    var model = new SidebarViewModel
+    {
+        Area = "Student",
+        RoleLabel = "Student",
+        Links = new List<SidebarLinkViewModel>
+        {
+            new("Dashboard", "grid", "Dashboard"),
+            new("Course Catalog", "compass", "Courses", null, "Index", ""),
+            new("My Courses", "book", "Courses"),
+            new("Progress & Activity", "chart", "Progress"),
+            new("Grades & Feedback", "grade", "Grades"),
+            new("Notifications", "bell", "Notifications", counts.UnreadNotifications),
+            new("Profile & Settings", "settings", "Profile"),
+        }
+    };
+}
+<partial name="~/Views/Shared/Sidebars/_SidebarShell.cshtml" model="model" />

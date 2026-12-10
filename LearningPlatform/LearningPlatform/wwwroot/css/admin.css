@@ -1,0 +1,58 @@
+/* Codex Admin Area — Dashboard, Approvals, Lifecycle, Complaints, Moderation, Financials, Users, Settings */
+
+.admin-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, .95fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.finance-panel {
+    background: var(--color-mint);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-feature);
+    padding: var(--space-5);
+}
+.finance-amount {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--color-navy);
+    line-height: 1.1;
+}
+
+.checklist-card {
+    background: var(--color-mint);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-feature);
+    padding: var(--space-4);
+}
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 13px;
+}
+
+.queue-row {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-divider);
+}
+.queue-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.notif-page-list { list-style: none; padding: 0; }
+.notif-page-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+}
+.notif-page-item:last-child { border-bottom: 0; }
+.notif-page-item.is-unread { background: var(--color-info-surface); }
+
+@media (max-width: 960px) {
+    .admin-split { grid-template-columns: 1fr; }
+}

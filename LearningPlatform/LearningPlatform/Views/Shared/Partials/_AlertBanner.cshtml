@@ -1,0 +1,31 @@
+@model AlertBannerViewModel
+@{
+    var type = Model.Type switch
+    {
+        "success" or "error" or "warning" => Model.Type,
+        _ => "info"
+    };
+    var icon = type switch
+    {
+        "success" => "check-circle",
+        "error" => "error",
+        "warning" => "warning",
+        _ => "info"
+    };
+}
+<div class="alert alert-@type" role="@(type == "error" ? "alert" : "status")">
+    <span class="alert-icon"><partial name="~/Views/Shared/Partials/_Icon.cshtml" model="icon" /></span>
+    <div class="alert-body">
+        <p class="alert-title">@Model.Title</p>
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <p class="alert-message">@Model.Message</p>
+        }
+    </div>
+    @if (Model.Dismissible)
+    {
+        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss">
+            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("close")" />
+        </button>
+    }
+</div>

@@ -1,0 +1,18 @@
+@* TA sidebar — links per Permissions Matrix (contract §5.3). Pages without a controller yet render as "#". *@
+@{
+    var model = new SidebarViewModel
+    {
+        Area = "TeachingAssistant",
+        RoleLabel = "TA",
+        Links = new List<SidebarLinkViewModel>
+        {
+            new("Dashboard", "grid", "Dashboard"),
+            new("Assigned Courses", "book"),
+            new("Assignment Queue", "clipboard"),
+            new("Manual Quiz Grading", "check-circle"),
+            new("Student Performance", "chart"),
+            new("Notifications & Profile", "bell", null, 3),
+        }
+    };
+}
+<partial name="~/Views/Shared/Sidebars/_SidebarShell.cshtml" model="model" />

@@ -1,0 +1,20 @@
+@using LearningPlatform.Services.Interfaces
+@* Guardian sidebar — all 6 links wired to real Guardian Area controllers. *@
+@{
+    var counts = ViewData["SidebarCounts"] as SidebarCounts ?? new SidebarCounts();
+    var model = new SidebarViewModel
+    {
+        Area = "Guardian",
+        RoleLabel = "Guardian",
+        Links = new List<SidebarLinkViewModel>
+        {
+            new("Dashboard", "grid", "Dashboard"),
+            new("Link Child", "link", "Children", null, "Link"),
+            new("Courses & Progress", "book", "Progress"),
+            new("Grades & Feedback", "grade", "Grades"),
+            new("Activity & Notifications", "activity", "Notifications", counts.UnreadNotifications),
+            new("Profile & Settings", "settings", "Profile"),
+        }
+    };
+}
+<partial name="~/Views/Shared/Sidebars/_SidebarShell.cshtml" model="model" />

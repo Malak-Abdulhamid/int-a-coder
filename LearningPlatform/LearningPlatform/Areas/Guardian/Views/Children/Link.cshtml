@@ -1,0 +1,73 @@
+@model LinkChildViewModel
+@{
+    ViewData["Title"] = "Link Child";
+    ViewData["Breadcrumb"] = "Link Child";
+    ViewData["ActiveNav"] = "Link Child";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Monitorship &middot; Child linking</p>
+    <h1>A safe connection starts here.</h1>
+    <p class="text-muted">Link a student account using their registered email address. A student can be linked to multiple guardians (e.g., mother and father).</p>
+</section>
+
+<div class="guardian-split">
+    <section class="card">
+        <div class="row mb-3" style="justify-content:space-between">
+            <h2 class="h3">Request a child link</h2>
+            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                     model="@(Model.GuardianPhoneVerified ? new StatusBadgeViewModel("Your phone is Verified", "success") : new StatusBadgeViewModel("Verify your phone first", "warning"))" />
+        </div>
+
+        <form method="post" asp-area="Guardian" asp-controller="Children" asp-action="Link" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="form-group">
+                <label class="form-label" asp-for="StudentEmail"></label>
+                <input class="form-control" asp-for="StudentEmail" type="email" required placeholder="student@school.edu.eg" />
+                <span class="form-hint">Required: enter the student’s registered email address.</span>
+                <span class="form-error" asp-validation-for="StudentEmail"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="StudentPhoneNumber"></label>
+                <input class="form-control" asp-for="StudentPhoneNumber" type="tel" maxlength="11" placeholder="01012345678" />
+                <span class="form-hint">Optional: 11-digit phone number to help confirm the student account.</span>
+                <span class="form-error" asp-validation-for="StudentPhoneNumber"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Request child link</button>
+        </form>
+    </section>
+
+    <section class="card stack">
+        <h2 class="h3">Your linked children</h2>
+        @if (Model.ExistingLinks.Count == 0)
+        {
+            <p class="meta">No link requests yet.</p>
+        }
+        else
+        {
+            @foreach (var link in Model.ExistingLinks)
+            {
+                <div class="activity-row">
+                    <div class="row" style="justify-content:space-between">
+                        <strong>@link.FullName</strong>
+                        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                                 model="@(link.IsVerified ? new StatusBadgeViewModel("Verified", "success") : new StatusBadgeViewModel("Pending", "warning"))" />
+                    </div>
+                    <p class="meta">@link.StudyYear@(string.IsNullOrWhiteSpace(link.School) ? "" : $" · {link.School}")</p>
+                </div>
+            }
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

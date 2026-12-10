@@ -1,0 +1,80 @@
+@model LessonEditorViewModel
+@{
+    var isEdit = Model.LessonId.HasValue;
+    ViewData["Title"] = isEdit ? "Edit Lesson" : "Add Lesson";
+    ViewData["Breadcrumb"] = $"{Model.ModuleName} / {(isEdit ? "Edit Lesson" : "Add Lesson")}";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName &middot; @Model.ModuleName</p>
+    <h1>@(isEdit ? "Edit lesson & video" : "Add a new lesson")</h1>
+    <p class="text-muted">Paste a YouTube video URL to preview the embedded player before saving.</p>
+</section>
+
+<div class="teacher-split">
+    <section class="card">
+        <form method="post" asp-area="Teacher" asp-controller="Lessons" asp-action="Edit" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="LessonId" />
+            <input type="hidden" asp-for="ModuleId" />
+            <input type="hidden" asp-for="CourseId" />
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="Title"></label>
+                    <input class="form-control" asp-for="Title" placeholder="e.g., Decisions with if / else" />
+                    <span class="form-error" asp-validation-for="Title"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="LessonOrder"></label>
+                    <input class="form-control" asp-for="LessonOrder" type="number" min="1" max="500" />
+                    <span class="form-error" asp-validation-for="LessonOrder"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="VideoUrl"></label>
+                <input class="form-control" asp-for="VideoUrl" type="url" data-yt-url-input
+                       placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+                <span class="form-hint" data-yt-url-hint>Supports watch?v=, youtu.be/, embed/, and shorts/ URLs.</span>
+                <span class="form-error" asp-validation-for="VideoUrl"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="Description"></label>
+                <textarea class="form-control" asp-for="Description" rows="5" placeholder="Key concepts, notes, and learning goals..."></textarea>
+                <span class="form-error" asp-validation-for="Description"></span>
+            </div>
+
+            <div class="row mt-3">
+                <button type="submit" class="btn btn-primary">Save lesson</button>
+                <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@(Model.CourseId == 0 ? 1 : Model.CourseId)">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="card stack">
+        <h2 class="h3">Live YouTube embed preview</h2>
+        <div class="yt-preview-frame" data-yt-preview-box @(string.IsNullOrWhiteSpace(Model.PreviewYouTubeVideoId) ? "hidden" : null)>
+            <iframe data-yt-preview-iframe
+                    src="@(string.IsNullOrWhiteSpace(Model.PreviewYouTubeVideoId) ? "" : $"https://www.youtube.com/embed/{Model.PreviewYouTubeVideoId}?rel=0&modestbranding=1")"
+                    title="YouTube video preview"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+        <p class="meta" data-yt-preview-empty @(!string.IsNullOrWhiteSpace(Model.PreviewYouTubeVideoId) ? "hidden" : null)>
+            Paste a valid YouTube URL on the left to verify that embedding is enabled.
+        </p>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/teacher.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,38 @@
+@model TeacherReviewsViewModel
+@{
+    ViewData["Title"] = "Course Reviews";
+    ViewData["Breadcrumb"] = "Reviews";
+    ViewData["ActiveNav"] = "Reviews";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Student feedback</p>
+    <h1>Course Reviews</h1>
+    <p class="text-muted">&#9733; @Model.AverageRating.ToString("0.0") average across @Model.TotalReviews reviews.</p>
+</section>
+
+<div class="stack">
+    @foreach (var r in Model.Reviews)
+    {
+        <article class="card stack">
+            <div class="row" style="justify-content:space-between">
+                <div>
+                    <strong>@r.CourseName</strong> &middot; <span class="meta">@r.StudentName &middot; @r.CreatedAt.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="row">
+                    <span>@(new string('★', r.RatingValue))</span>
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(r.Status)" />
+                </div>
+            </div>
+            <p>@r.WrittenReview</p>
+            <div>
+                <form method="post" asp-area="Teacher" asp-controller="Reviews" asp-action="ReportDispute">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="reviewId" value="@r.ReviewId" />
+                    <button type="submit" class="btn btn-secondary btn-sm">Request Admin moderation</button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

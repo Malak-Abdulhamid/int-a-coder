@@ -1,0 +1,55 @@
+@model TeacherEarningsViewModel
+@{
+    ViewData["Title"] = "Earnings & Transactions";
+    ViewData["Breadcrumb"] = "Earnings & Transactions";
+    ViewData["ActiveNav"] = "Earnings & Transactions";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Teacher revenue &middot; @Model.TeacherSharePercent% share (UC-19)</p>
+    <h1>Your teaching. Your earnings.</h1>
+    <p class="text-muted">Progressive modules hold funds for 7 days; Fully Recorded modules hold funds for 24 hours. All amounts in EGP.</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-3">
+        <div class="balance-card">
+            <p class="meta">Available balance</p>
+            <p class="balance-amount">@Model.AvailableBalanceEgp.ToString("N0") EGP</p>
+            <span class="badge badge-success">Ready to withdraw</span>
+        </div>
+        <div class="balance-card is-hold">
+            <p class="meta">Funds on hold</p>
+            <p class="balance-amount">@Model.OnHoldBalanceEgp.ToString("N0") EGP</p>
+            <span class="badge badge-warning">7-day / 24-hour refund hold</span>
+        </div>
+        <div class="balance-card is-hold">
+            <p class="meta">Total earned (@Model.TeacherSharePercent%)</p>
+            <p class="balance-amount">@Model.TotalEarnedEgp.ToString("N0") EGP</p>
+            <span class="badge badge-neutral">Lifetime net share</span>
+        </div>
+    </section>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Student</th><th>Course &amp; Module</th><th>Release Type</th><th>Gross</th><th>Your Share (90%)</th><th>Hold Expires</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var tx in Model.Transactions)
+                {
+                    <tr>
+                        <td><strong>@tx.StudentName</strong></td>
+                        <td>@tx.CourseName<br /><span class="meta">@tx.ModuleName</span></td>
+                        <td><span class="badge badge-info">@tx.ReleaseType</span></td>
+                        <td>@tx.GrossAmountEgp.ToString("N0") EGP</td>
+                        <td><strong>@tx.TeacherShareEgp.ToString("N0") EGP</strong></td>
+                        <td class="meta">@(tx.HoldExpires.HasValue ? tx.HoldExpires.Value.ToString("dd MMM, HH:mm") : "—")</td>
+                        <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(tx.Status)" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

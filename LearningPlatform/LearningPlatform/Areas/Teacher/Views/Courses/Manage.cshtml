@@ -1,0 +1,45 @@
+@model CourseManageViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Breadcrumb"] = $"Courses / {Model.Name}";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.Grade &middot; @Model.Term</p>
+    <div class="row" style="justify-content:space-between">
+        <h1>@Model.Name</h1>
+        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(Model.Status)" />
+    </div>
+    <p class="text-muted mt-3">@Model.Description</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-4">
+        <div class="metric-card"><p class="meta">Modules</p><p class="metric-value">@Model.ModuleCount</p></div>
+        <div class="metric-card"><p class="meta">Lessons</p><p class="metric-value">@Model.LessonCount</p></div>
+        <div class="metric-card"><p class="meta">Students</p><p class="metric-value">@Model.EnrolledStudents</p></div>
+        <div class="metric-card"><p class="meta">Rating</p><p class="metric-value">&#9733; @Model.AverageRating.ToString("0.0")</p></div>
+    </section>
+
+    <section class="grid grid-3">
+        <article class="card stack">
+            <h2 class="h3">1. Course Basics</h2>
+            <p class="meta">Update course title, description, grade, term, and cover image.</p>
+            <a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">Edit basics &rarr;</a>
+        </article>
+        <article class="card stack">
+            <h2 class="h3">2. Curriculum Builder</h2>
+            <p class="meta">Manage modules, lessons, YouTube videos, mandatory quizzes, and assignments.</p>
+            <a class="btn btn-primary btn-sm" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@Model.CourseId">Open curriculum &rarr;</a>
+        </article>
+        <article class="card stack">
+            <h2 class="h3">3. Pricing &amp; Approval</h2>
+            <p class="meta">Set module prices in EGP, release types, and submit for Admin review.</p>
+            <a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Courses" asp-action="PricingApproval" asp-route-id="@Model.CourseId">Pricing &amp; approval &rarr;</a>
+        </article>
+    </section>
+</div>

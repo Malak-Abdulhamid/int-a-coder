@@ -1,0 +1,20 @@
+@model ConfirmModalViewModel
+@*
+  Hidden by default. Open with: <button data-modal-open="@Model.ModalId">…</button>
+  The confirm button submits the surrounding/target form; set data-confirm-form via JS or wrap per page.
+*@
+<div class="modal-backdrop" id="@Model.ModalId" hidden>
+    <div class="modal @(Model.IsDestructive ? "is-destructive" : null)" role="dialog" aria-modal="true" aria-labelledby="@(Model.ModalId)-title">
+        <div class="modal-header">
+            <h2 class="modal-title" id="@(Model.ModalId)-title">@Model.Title</h2>
+            <button type="button" class="modal-close" data-modal-close aria-label="Close">
+                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("close")" />
+            </button>
+        </div>
+        <p class="modal-body">@Model.Message</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal-close data-modal-initial-focus>@Model.CancelText</button>
+            <button type="submit" class="btn @(Model.IsDestructive ? "btn-danger" : "btn-primary")" data-modal-confirm>@Model.ConfirmText</button>
+        </div>
+    </div>
+</div>

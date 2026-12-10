@@ -1,0 +1,92 @@
+@model MyCoursesViewModel
+@{
+    ViewData["Title"] = "My Courses";
+    ViewData["Breadcrumb"] = "My Courses";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Student workspace</p>
+    <h1>My Courses</h1>
+    <p class="text-muted">Continue your enrolled courses or jump into any unlocked module.</p>
+</section>
+
+<div class="tabs mb-4" role="tablist">
+    @foreach (var tab in new[] { "All", "In Progress", "Completed" })
+    {
+        var active = string.Equals(Model.FilterStatus, tab, StringComparison.OrdinalIgnoreCase);
+        <a class="tab @(active ? "is-active" : null)" asp-area="Student" asp-controller="Courses" asp-action="Index" asp-route-status="@tab">@tab</a>
+    }
+</div>
+
+@if (Model.Courses.Count == 0)
+{
+    <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+             model="@(new EmptyStateViewModel { Title = "No courses in this view", Message = "Browse the Course Catalog to enroll in free modules.", ActionText = "Browse Catalog", ActionUrl = Url.Action("Index", "Courses", new { area = "" }), IconName = "book" })" />
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var c in Model.Courses)
+        {
+            <article class="card card-feature stack">
+                <div class="row" style="justify-content:space-between">
+                    <span class="course-row-badge @(c.BannerTone == "peach" ? "is-peach" : null)">@c.LanguageTag</span>
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(c.Status)" />
+                </div>
+                <div>
+                    <h2 class="h3">@c.CourseName</h2>
+                    <p class="meta">@c.TeacherName &middot; @c.Grade</p>
+                </div>
+                <div>
+                    <div class="course-row-progress">
+                        <div class="progress"><div class="progress-bar" style="width: @c.ProgressPercent%"></div></div>
+                        <span class="meta"><strong>@c.ProgressPercent%</strong></span>
+                    </div>
+                    <p class="meta mt-3">@c.CompletedLessons of @c.TotalLessons enrolled lessons completed</p>
+                </div>
+
+                @if (c.Modules.Count > 0)
+                {
+                    <div class="stack" style="gap:8px;padding-top:10px;border-top:1px solid var(--color-divider)">
+                        @foreach (var mod in c.Modules.OrderBy(m => m.ModuleOrder))
+                        {
+                            <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+                                <div>
+                                    <strong style="font-size:13.5px">Module @mod.ModuleOrder: @mod.Name</strong>
+                                    <span class="meta" style="display:block;font-size:12px">@mod.LessonCount lessons &middot; @(mod.Price <= 0 ? "Free" : $"{mod.Price:N0} EGP")</span>
+                                </div>
+                                @if (mod.IsEnrolled)
+                                {
+                                    <a class="btn btn-primary btn-sm" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@mod.ModuleId">Open &rarr;</a>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-area="Student" asp-controller="Courses" asp-action="Enroll" data-enroll-form style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="moduleId" value="@mod.ModuleId" />
+                                        <button type="submit" class="btn btn-secondary btn-sm">Enroll Free</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="row">
+                    @if (c.ContinueModuleId > 0)
+                    {
+                        <a class="btn btn-primary btn-sm" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@c.ContinueModuleId">Continue &rarr;</a>
+                    }
+                    @if (c.CanReview)
+                    {
+                        <a class="btn btn-secondary btn-sm" asp-area="Student" asp-controller="Reviews" asp-action="Write" asp-route-courseId="@c.CourseId">Review</a>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

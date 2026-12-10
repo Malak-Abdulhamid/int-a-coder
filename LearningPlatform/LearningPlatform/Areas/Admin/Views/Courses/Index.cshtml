@@ -1,0 +1,55 @@
+@model AdminCoursesLifecycleViewModel
+@{
+    ViewData["Title"] = "Courses & Lifecycle";
+    ViewData["Breadcrumb"] = "Courses & Lifecycle";
+    ViewData["ActiveNav"] = "Courses & Lifecycle";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">1-year course lifecycle (FR-LIFECYCLE-01–04)</p>
+    <h1>Courses &amp; Lifecycle</h1>
+    <p class="text-muted">Archiving or removing a course always preserves historical student grades and financial records.</p>
+</section>
+
+<div class="tabs mb-4" role="tablist">
+    @foreach (var tab in new[] { "All", "Approved", "Pending", "Archived", "Rejected" })
+    {
+        var active = string.Equals(Model.StatusFilter, tab, StringComparison.OrdinalIgnoreCase);
+        <a class="tab @(active ? "is-active" : null)" asp-area="Admin" asp-controller="Courses" asp-action="Index" asp-route-status="@tab">@tab</a>
+    }
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Course</th><th>Teacher</th><th>Status</th><th>Lifecycle Ends</th><th>Enrolled</th><th>Actions</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Courses)
+            {
+                <tr>
+                    <td><strong>@c.Name</strong><br /><span class="meta">@c.Grade &middot; @c.Term</span></td>
+                    <td>@c.TeacherName</td>
+                    <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(c.Status)" /></td>
+                    <td class="meta">@(c.LifecycleEndsAt.HasValue ? $"{c.LifecycleEndsAt.Value:dd MMM yyyy} ({c.DaysRemaining}d)" : "—")</td>
+                    <td>@c.EnrolledCount</td>
+                    <td>
+                        <div class="row">
+                            <button type="button" class="btn btn-secondary btn-sm" data-modal-open="archive-modal-@c.CourseId">Archive</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-modal-open="delete-modal-@c.CourseId">Delete</button>
+                        </div>
+                        <form method="post" asp-area="Admin" asp-controller="Courses" asp-action="Archive" asp-route-id="@c.CourseId">
+                            @Html.AntiForgeryToken()
+                            <partial name="~/Views/Shared/Partials/_ConfirmModal.cshtml"
+                                     model="@(new ConfirmModalViewModel { ModalId = $"archive-modal-{c.CourseId}", Title = $"Archive {c.Name}?", Message = "New enrollments will close, while historical grades and financial records remain preserved (FR-LIFECYCLE-04).", ConfirmText = "Archive course" })" />
+                        </form>
+                        <form method="post" asp-area="Admin" asp-controller="Courses" asp-action="Delete" asp-route-id="@c.CourseId">
+                            @Html.AntiForgeryToken()
+                            <partial name="~/Views/Shared/Partials/_ConfirmModal.cshtml"
+                                     model="@(new ConfirmModalViewModel { ModalId = $"delete-modal-{c.CourseId}", Title = $"Delete {c.Name}?", Message = "Removes the course listing from active catalog. Historical grades and financial ledger records are preserved (FR-LIFECYCLE-04).", ConfirmText = "Delete course", IsDestructive = true })" />
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

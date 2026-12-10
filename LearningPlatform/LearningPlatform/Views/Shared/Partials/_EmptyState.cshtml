@@ -1,0 +1,12 @@
+@model EmptyStateViewModel
+<div class="empty-state" role="status">
+    <div class="empty-icon">
+        <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@(Model.IconName ?? "inbox")" />
+    </div>
+    <h2 class="h3">@Model.Title</h2>
+    <p>@Model.Message</p>
+    @if (!string.IsNullOrEmpty(Model.ActionText) && !string.IsNullOrEmpty(Model.ActionUrl))
+    {
+        <a class="btn btn-primary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

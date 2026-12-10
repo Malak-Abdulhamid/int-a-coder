@@ -1,0 +1,83 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-grid">
+    <section class="auth-aside">
+        <span class="auth-pill">Learn today. Build tomorrow.</span>
+        <p class="display auth-headline">Welcome back,<br />curious mind.</p>
+        <p class="text-muted">One int(a) coder account. The right workspace for every role. Sign in and pick up where you left off.</p>
+
+        <div class="auth-code-card" aria-hidden="true">
+            <div class="auth-code-window">
+                <div class="code-banner-top">
+                    <span class="code-dots"><span></span><span></span><span></span></span>
+                    <span class="code-lang">Py</span>
+                </div>
+                <pre>for step in range(5):
+    learn()
+    build_tomorrow()</pre>
+            </div>
+            <h3>Small steps. Big possibilities.</h3>
+            <p class="meta">Made for Egypt’s First and Second Secondary learners. Learn, practise and build your next &ldquo;aha!&rdquo;.</p>
+        </div>
+
+        <p class="meta">Private learner profiles &middot; Clear permissions &middot; Support when you need it</p>
+    </section>
+
+    <section>
+        <div class="auth-card">
+            <h1>Log in to <partial name="~/Views/Shared/Partials/_BrandLogo.cshtml" /></h1>
+            <p class="text-muted mt-3">Enter your username or email and password to open your workspace.</p>
+
+            <form class="auth-form" method="post" asp-controller="Account" asp-action="Login" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="UsernameOrEmail"></label>
+                    <input class="form-control" asp-for="UsernameOrEmail" autocomplete="username" placeholder="mariam.hassan@school.edu.eg" />
+                    <span class="form-error" asp-validation-for="UsernameOrEmail"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Password"></label>
+                    <div class="input-group">
+                        <input class="form-control" asp-for="Password" autocomplete="current-password" placeholder="Enter your password" style="padding-left:14px;padding-right:42px" />
+                        <button type="button" class="input-action" data-password-toggle aria-label="Show password" aria-pressed="false">
+                            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("eye")" />
+                        </button>
+                    </div>
+                    <span class="form-error" asp-validation-for="Password"></span>
+                </div>
+
+                <label class="form-check">
+                    <input asp-for="RememberMe" />
+                    <span>Remember me on this device</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">Log in &rarr;</button>
+
+                <p class="auth-footer-link">
+                    New to int(a) coder?
+                    <a asp-controller="Account" asp-action="Register">Create a Student, Teacher, or Guardian account</a>
+                </p>
+            </form>
+        </div>
+
+        <div class="auth-note">
+            <strong>Teaching assistant or administrator?</strong>
+            Use the same sign-in with your assigned account. Assistants receive a teacher invitation; there is no public admin registration.
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

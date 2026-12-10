@@ -1,0 +1,54 @@
+@model AdminReviewModerationViewModel
+@{
+    ViewData["Title"] = "Review Moderation";
+    ViewData["Breadcrumb"] = "Review Moderation";
+    ViewData["ActiveNav"] = "Review Moderation";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Content moderation (UC-22)</p>
+    <h1>Review Moderation</h1>
+    <p class="text-muted">Toggle CourseReview visibility between Not Hidden and Hidden.</p>
+</section>
+
+<div class="tabs mb-4">
+    @foreach (var tab in new[] { "All", "Not Hidden", "Hidden" })
+    {
+        <a class="tab @(Model.StatusFilter == tab ? "is-active" : null)" asp-area="Admin" asp-controller="Reviews" asp-action="Index" asp-route-status="@tab">@tab</a>
+    }
+</div>
+
+<div class="stack">
+    @foreach (var r in Model.Reviews)
+    {
+        <article class="card stack">
+            <div class="row" style="justify-content:space-between">
+                <div>
+                    <strong>#@r.ReviewId &middot; @r.CourseName</strong>
+                    <span class="meta"> &middot; Teacher: @r.TeacherName &middot; Student: @r.StudentName</span>
+                </div>
+                <div class="row">
+                    @if (r.IsTeacherDisputed) { <span class="badge badge-danger">Teacher disputed</span> }
+                    @if (r.IsEdited) { <span class="badge badge-info">Edited</span> }
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(r.Status)" />
+                </div>
+            </div>
+            <p>@(new string('★', r.RatingValue)) &mdash; @r.WrittenReview</p>
+            <form method="post" asp-area="Admin" asp-controller="Reviews" asp-action="Moderate">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="reviewId" value="@r.ReviewId" />
+                @if (r.Status == "Not Hidden")
+                {
+                    <input type="hidden" name="action" value="Hide" />
+                    <button type="submit" class="btn btn-danger btn-sm">Hide review</button>
+                }
+                else
+                {
+                    <input type="hidden" name="action" value="Unhide" />
+                    <button type="submit" class="btn btn-secondary btn-sm">Restore (Not Hidden)</button>
+                }
+            </form>
+        </article>
+    }
+</div>

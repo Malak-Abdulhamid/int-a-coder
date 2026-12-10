@@ -1,0 +1,26 @@
+@model StatusBadgeViewModel
+@*
+  Explicit label + icon so status is never conveyed by color alone.
+  Build with StatusBadgeViewModel.From("Pending") for any approved status label.
+*@
+@{
+    var variant = Model.Variant switch
+    {
+        "success" or "warning" or "danger" or "info" => Model.Variant,
+        _ => "neutral"
+    };
+    var glyph = variant switch
+    {
+        "success" => "✓",
+        "warning" => "◷",
+        "danger" => "!",
+        _ => null
+    };
+}
+<span class="badge badge-@variant">
+    @if (glyph is not null)
+    {
+        <span class="badge-icon" aria-hidden="true">@glyph</span>
+    }
+    @Model.Label
+</span>

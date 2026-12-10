@@ -1,0 +1,95 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Breadcrumb"] = "Dashboard";
+    ViewData["ActiveNav"] = "Dashboard";
+    var primaryCourse = Model.ContinueLearning.FirstOrDefault();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Student workspace</p>
+    <h1>Small steps. Big possibilities.</h1>
+    <p class="text-muted">Welcome back, @Model.StudentName. Let’s keep your learning moving forward.</p>
+</section>
+
+<div class="stack-lg">
+    @if (primaryCourse is not null)
+    {
+        <section class="student-hero">
+            <div>
+                <p class="eyebrow">Pick up where you left off</p>
+                <h2>@primaryCourse.CourseName</h2>
+                <p class="meta mt-3">@primaryCourse.CompletedLessons / @primaryCourse.TotalLessons lessons completed &middot; @primaryCourse.ProgressPercent%</p>
+            </div>
+            <a class="btn btn-primary btn-lg" asp-area="Student" asp-controller="Learning" asp-action="Lesson" asp-route-lessonId="@(primaryCourse.ContinueLessonId ?? 1)">
+                Resume learning &rarr;
+            </a>
+        </section>
+    }
+
+    <section class="grid grid-4">
+        <div class="metric-card">
+            <p class="meta">Enrolled courses</p>
+            <p class="metric-value">@Model.EnrolledCoursesCount</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Completed lessons</p>
+            <p class="metric-value">@Model.CompletedLessonsCount</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Overall progress</p>
+            <p class="metric-value">@Model.OverallProgressPercent%</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Pending assignments</p>
+            <p class="metric-value">@Model.PendingAssignmentsCount</p>
+        </div>
+    </section>
+
+    <div class="student-split">
+        <section class="card">
+            <div class="card-header">
+                <h2 class="h3">My courses</h2>
+                <a class="meta" asp-area="Student" asp-controller="Courses" asp-action="Index">View all &rarr;</a>
+            </div>
+            @foreach (var c in Model.ContinueLearning)
+            {
+                <div class="course-row">
+                    <span class="course-row-badge @(c.BannerTone == "peach" ? "is-peach" : null)">@c.LanguageTag</span>
+                    <div class="course-row-body">
+                        <a class="course-row-title" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@c.ContinueModuleId">@c.CourseName</a>
+                        <p class="meta">@c.Grade &middot; @c.TeacherName &middot; @c.CompletedLessons / @c.TotalLessons lessons</p>
+                        <div class="course-row-progress">
+                            <div class="progress"><div class="progress-bar" style="width: @c.ProgressPercent%"></div></div>
+                            <span class="meta"><strong>@c.ProgressPercent%</strong></span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="h3">Up next</h2>
+                <a class="meta" asp-area="Student" asp-controller="Grades" asp-action="Index">Grades &rarr;</a>
+            </div>
+            @foreach (var item in Model.UpcomingAssessments)
+            {
+                <div class="upcoming-item">
+                    <div class="row" style="justify-content:space-between">
+                        <span class="badge badge-warning">@item.Kind</span>
+                        <span class="meta">@item.DueLabel</span>
+                    </div>
+                    <strong>@item.Title</strong>
+                    <span class="meta">@item.CourseName</span>
+                    <div>
+                        <a class="btn btn-secondary btn-sm" href="@item.ActionUrl">Open &rarr;</a>
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+</div>

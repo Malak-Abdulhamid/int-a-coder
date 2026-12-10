@@ -1,0 +1,43 @@
+@model AdminPayoutMonitoringViewModel
+@{
+    ViewData["Title"] = "Payout Monitoring";
+    ViewData["Breadcrumb"] = "Payout Monitoring";
+    ViewData["ActiveNav"] = "Payout Monitoring";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">90% teacher share &middot; 7-day / 24-hour holds (UC-19)</p>
+    <h1>Teacher Payout Monitoring</h1>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-2">
+        <div class="finance-panel">
+            <p class="meta">Total available across teachers</p>
+            <p class="finance-amount">@Model.TotalAvailableEgp.ToString("N0") EGP</p>
+        </div>
+        <div class="card">
+            <p class="meta">Total funds on hold</p>
+            <p class="finance-amount">@Model.TotalOnHoldEgp.ToString("N0") EGP</p>
+        </div>
+    </section>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Teacher</th><th>Available Balance</th><th>On-Hold Balance</th><th>Completed Purchases</th><th>Pending Refunds</th></tr></thead>
+            <tbody>
+                @foreach (var t in Model.Teachers)
+                {
+                    <tr>
+                        <td><strong>@t.TeacherName</strong></td>
+                        <td><strong>@t.AvailableBalanceEgp.ToString("N0") EGP</strong></td>
+                        <td>@t.OnHoldBalanceEgp.ToString("N0") EGP</td>
+                        <td>@t.CompletedPurchasesCount</td>
+                        <td><span class="badge @(t.PendingRefundsCount > 0 ? "badge-warning" : "badge-neutral")">@t.PendingRefundsCount</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

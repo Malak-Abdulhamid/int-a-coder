@@ -1,0 +1,33 @@
+@model PaidCourseApprovalQueueViewModel
+@{
+    ViewData["Title"] = "Paid Course Approval Queue";
+    ViewData["Breadcrumb"] = "Paid Course Approval Queue";
+    ViewData["ActiveNav"] = "Paid Course Approval Queue";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Admin review (UC-20)</p>
+    <h1>Paid Course Approval Queue</h1>
+    <p class="text-muted">Verify first-lesson readiness (UC-13), mandatory module quizzes (BR-07), and teacher compliance acknowledgement before approving.</p>
+</section>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Course</th><th>Teacher</th><th>From Price</th><th>First Lesson</th><th>Compliance</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Courses)
+            {
+                <tr>
+                    <td><strong>@c.CourseName</strong><br /><span class="meta">@c.Grade &middot; @c.Term</span></td>
+                    <td>@c.TeacherName</td>
+                    <td>@c.MinModulePriceEgp.ToString("N0") EGP</td>
+                    <td>@(c.HasFirstLessonPrepared ? "✓ Ready" : "✗ Missing")</td>
+                    <td>@(c.TeacherAcknowledgementAccepted ? "✓ Accepted" : "✗ Missing")</td>
+                    <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(c.Status)" /></td>
+                    <td><a class="btn btn-primary btn-sm" asp-area="Admin" asp-controller="Approvals" asp-action="Review" asp-route-id="@c.CourseId">Review &rarr;</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,210 @@
+@using System.Text.Json
+@model TeachersIndexViewModel
+@{
+    ViewData["Title"] = "Teachers";
+    var serializedTeachers = JsonSerializer.Serialize(Model.Teachers, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Meet the educators</p>
+    <h1>Learn From Dedicated Coding Teachers</h1>
+    <p class="text-muted">Explore computer science educators teaching First &amp; Second Secondary programming tracks with clear explanations and personal feedback.</p>
+</section>
+
+<div class="trust-strip" aria-label="Educator highlights">
+    <span>@Model.TotalTeachersCount @(Model.TotalTeachersCount == 1 ? "Registered Educator" : "Registered Educators")</span>
+    <div class="trust-strip-tags">
+        <span>1st &amp; 2nd Secondary</span>
+        <span>Verified CS Curriculum</span>
+        <span>Project &amp; Exam Mentorship</span>
+    </div>
+</div>
+
+@if (Model.TotalTeachersCount == 0)
+{
+    <section class="card teachers-empty">
+        <div class="stack" style="align-items:center;text-align:center;padding:32px 16px">
+            <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+            <h2 class="h3">No teachers have joined yet</h2>
+            <p class="text-muted" style="max-width:46ch">Our educator directory grows automatically as teachers join int(a) coder. Are you a computer science educator?</p>
+            <div class="row mt-3">
+                <a class="btn btn-primary" asp-area="" asp-controller="Account" asp-action="Register" asp-route-role="Teacher">Join as a Teacher &rarr;</a>
+                <a class="btn btn-secondary" asp-area="" asp-controller="Courses" asp-action="Index">Browse Courses</a>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="teachers-filter-bar card mb-4" aria-label="Filter teachers">
+        <form method="get" asp-area="" asp-controller="Teachers" asp-action="Index" class="teachers-filter-grid" data-teachers-filter-form>
+            <div class="form-group">
+                <label class="form-label" for="teachers-search">Search educators</label>
+                <input id="teachers-search"
+                       class="form-control"
+                       type="search"
+                       name="search"
+                       value="@Model.SearchQuery"
+                       placeholder="Search by teacher name, degree, school, or course..."
+                       data-teachers-search />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="teachers-grade">Grade</label>
+                <select id="teachers-grade" class="form-select" name="grade" data-teachers-grade>
+                    <option value="">All Grades</option>
+                    @foreach (var g in Model.AvailableGrades)
+                    {
+                        <option value="@g" selected="@(string.Equals(Model.SelectedGrade, g, StringComparison.OrdinalIgnoreCase))">@g</option>
+                    }
+                </select>
+            </div>
+
+            <div class="teachers-filter-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-teachers-reset>Reset</button>
+            </div>
+        </form>
+
+        <p class="meta mt-3" data-teachers-count>Showing @Model.Teachers.Count of @Model.TotalTeachersCount teachers</p>
+    </section>
+
+    <div class="teachers-grid" data-teachers-grid>
+        @foreach (var teacher in Model.Teachers)
+        {
+            var searchBlob = string.Join(" ", new[] { teacher.FullName, teacher.Title, teacher.Bio, teacher.School ?? "" }
+                .Concat(teacher.Grades)
+                .Concat(teacher.PublishedCourses.Select(c => c.CourseTitle))).ToLowerInvariant();
+            <article class="teacher-dir-card card card-feature"
+                     data-teacher-card
+                     data-teacher-id="@teacher.TeacherId"
+                     data-search="@searchBlob"
+                     data-grades="@string.Join("|", teacher.Grades)">
+                <div class="teacher-dir-head">
+                    <div class="teacher-monogram is-@teacher.AccentVariant" aria-hidden="true" style="overflow:hidden">
+                        @if (!string.IsNullOrWhiteSpace(teacher.AvatarUrl))
+                        {
+                            <img src="@teacher.AvatarUrl"
+                                 alt="@teacher.FullName"
+                                 style="width:100%;height:100%;object-fit:cover;display:block"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+                            <span style="display:none;place-items:center;width:100%;height:100%">
+                                <span class="teacher-monogram-initials">@teacher.Initials</span>
+                            </span>
+                        }
+                        else
+                        {
+                            <svg class="teacher-monogram-ring" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="3" y="3" width="58" height="58" rx="16" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" opacity="0.28" />
+                            </svg>
+                            <span class="teacher-monogram-initials">@teacher.Initials</span>
+                        }
+                    </div>
+                    <div class="teacher-dir-title">
+                        <h2 class="h3">@teacher.FullName</h2>
+                        <p class="meta">@teacher.Title</p>
+                    </div>
+                </div>
+
+                @if (teacher.Grades.Count > 0)
+                {
+                    <div class="teacher-dir-tags">
+                        @foreach (var g in teacher.Grades)
+                        {
+                            <span class="badge badge-neutral">@g</span>
+                        }
+                    </div>
+                }
+
+                <p class="teacher-dir-bio">@teacher.Bio</p>
+
+                <div class="teacher-dir-meta">
+                    <span>@teacher.CoursesCount @(teacher.CoursesCount == 1 ? "course" : "courses")</span>
+                    @if (teacher.ExperienceYears > 0)
+                    {
+                        <span>&middot;</span>
+                        <span>@teacher.ExperienceYears yrs exp</span>
+                    }
+                    <span>&middot;</span>
+                    @if (teacher.ReviewsCount > 0)
+                    {
+                        <span>&#9733; @teacher.AverageRating.ToString("0.0") (@teacher.ReviewsCount)</span>
+                    }
+                    else
+                    {
+                        <span>New</span>
+                    }
+                </div>
+
+                <div class="teacher-dir-foot">
+                    <button type="button" class="btn btn-primary btn-block btn-sm" data-teacher-preview="@teacher.TeacherId">
+                        Preview Profile &rarr;
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+
+    <section class="card teachers-empty" data-teachers-empty @(Model.Teachers.Count == 0 ? null : "hidden")>
+        <div class="stack" style="align-items:center;text-align:center;padding:24px 12px">
+            <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+            <h2 class="h3">No teachers match your search</h2>
+            <p class="text-muted">Try clearing your search or switching to another grade filter.</p>
+            <button type="button" class="btn btn-primary btn-sm" data-teachers-reset>Reset filters</button>
+        </div>
+    </section>
+
+    <div class="teacher-modal-backdrop" data-teacher-modal hidden>
+        <div class="teacher-modal card card-feature" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-name">
+            <button type="button" class="icon-btn teacher-modal-close" data-teacher-modal-close aria-label="Close profile preview">
+                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("close")" />
+            </button>
+
+            <div class="teacher-modal-header">
+                <div class="teacher-monogram teacher-monogram-lg is-mint" data-modal-monogram aria-hidden="true" style="overflow:hidden">
+                    <img data-modal-avatar src="" alt="" style="width:100%;height:100%;object-fit:cover;display:none" />
+                    <span class="teacher-monogram-initials" data-modal-initials>T</span>
+                </div>
+                <div>
+                    <h2 id="teacher-modal-name" class="h2" data-modal-name></h2>
+                    <p class="text-muted" data-modal-title></p>
+                    <div class="row mt-3" data-modal-stats></div>
+                </div>
+            </div>
+
+            <div class="stack mt-4">
+                <div>
+                    <p class="eyebrow">About</p>
+                    <p class="mt-2" data-modal-bio></p>
+                </div>
+
+                <div data-modal-grades-wrap>
+                    <p class="eyebrow">Grades</p>
+                    <div class="teacher-dir-tags mt-2" data-modal-tags></div>
+                </div>
+
+                <div>
+                    <p class="eyebrow">Published Courses</p>
+                    <ul class="teacher-modal-courses mt-2" data-modal-courses></ul>
+                </div>
+            </div>
+
+            <div class="teacher-modal-actions mt-4">
+                <a class="btn btn-primary" asp-area="" asp-controller="Courses" asp-action="Index">Browse Courses &rarr;</a>
+                <button type="button" class="btn btn-secondary" data-teacher-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="teachers-directory-data">@Html.Raw(serializedTeachers)</script>
+}
+
+@section Scripts {
+    <script src="~/js/teachers.js" asp-append-version="true"></script>
+}

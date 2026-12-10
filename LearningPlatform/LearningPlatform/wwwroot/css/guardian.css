@@ -1,0 +1,84 @@
+/* Codex Guardian Area — Child switcher cards, privacy notice, read-only academic progress & grades */
+
+.child-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-4);
+}
+.child-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+    background: var(--color-white);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-4);
+}
+.child-card.is-verified {
+    background: var(--color-mint);
+    box-shadow: var(--shadow-action);
+}
+.child-card.is-pending {
+    background: var(--color-peach-surface);
+    border-style: dashed;
+}
+.child-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+.child-card-name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--color-navy);
+    line-height: 1.1;
+}
+
+.privacy-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-info-surface);
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-card);
+    font-size: 13px;
+}
+
+.guardian-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .95fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.child-switcher-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.activity-row {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-divider);
+}
+.activity-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.notif-page-list { list-style: none; padding: 0; }
+.notif-page-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+}
+.notif-page-item:last-child { border-bottom: 0; }
+.notif-page-item.is-unread { background: var(--color-info-surface); }
+
+@media (max-width: 960px) {
+    .guardian-split { grid-template-columns: 1fr; }
+}

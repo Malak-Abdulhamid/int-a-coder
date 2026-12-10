@@ -1,0 +1,82 @@
+/* Codex design tokens — extracted from Figma/08 Shared/Foundations.svg */
+:root {
+    /* Brand palette */
+    --color-mint: #BEE3DB;        /* navigation */
+    --color-peach: #FFD6BA;       /* primary action */
+    --color-navy: #555B6E;        /* outline & heading */
+    --color-teal: #89B0AE;        /* focus & progress */
+    --color-canvas: #FAF9F9;      /* page */
+    --color-body: #394153;        /* readable text */
+    --color-muted: #69738C;       /* metadata */
+    --color-error: #A44945;       /* error / destructive */
+    --color-white: #FFFFFF;
+
+    /* Tints observed in shared specimens */
+    --color-info-surface: #EDF5F2;
+    --color-peach-surface: #FFF1E6;
+    --color-danger-surface: #FFF0ED;
+    --color-disabled: #EDF0F2;
+    --color-divider: #DDE3E7;
+
+    /* Typography */
+    --font-display: "Iceland", "Courier New", monospace;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --font-size-hero: 48px;
+    --font-size-h1: 37px;
+    --font-size-h2: 27px;
+    --font-size-action: 20px;
+    --font-size-body: 13px;
+    --font-size-meta: 11px;
+    --line-height-body: 1.55;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+    --space-6: 48px;
+
+    /* Radius */
+    --radius-control: 9px;
+    --radius-card: 14px;
+    --radius-pill: 100px;
+
+    /* Borders & depth (hard offset shadows, no blur) */
+    --border-width: 1.2px;
+    --border: var(--border-width) solid var(--color-navy);
+    --shadow-action: 4px 4px 0 var(--color-navy);
+    --shadow-feature: 6px 6px 0 var(--color-navy);
+    --focus-ring: 0 0 0 3px rgba(137, 176, 174, .35);
+
+    /* Layout */
+    --sidebar-width: 236px;
+    --topbar-height: 72px;
+    --input-height: 46px;
+    --container-max: 1200px;
+}
+
+/* ---------- Brand IDE Syntax Tokens: int(a) coder ---------- */
+:root {
+    --brand-kw: #3730A3;      /* int   — Deep Indigo (high contrast on off-white & mint sidebar) */
+    --brand-param: #C2410C;   /* (a)   — Burnt Terracotta (harmonizes with peach CTAs) */
+    --brand-ident: #1E293B;   /* coder — Deep Navy Ink */
+}
+
+[data-theme="dark"],
+.theme-dark,
+.brand-on-dark {
+    --brand-kw: #818CF8;      /* Soft Indigo on dark navy/indigo */
+    --brand-param: #FDBA74;   /* Warm Peach on dark navy/indigo */
+    --brand-ident: #F8FAFC;   /* Crisp Off-White on dark navy/indigo */
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand-logo--adaptive {
+        --brand-kw: #818CF8;
+        --brand-param: #FDBA74;
+        --brand-ident: #F8FAFC;
+    }
+}

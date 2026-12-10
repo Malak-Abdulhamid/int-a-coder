@@ -1,0 +1,51 @@
+@model TeacherStudentsViewModel
+@{
+    ViewData["Title"] = "Students";
+    ViewData["Breadcrumb"] = "Students";
+    ViewData["ActiveNav"] = "Students";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Teacher workspace</p>
+    <h1>Students</h1>
+    <p class="text-muted">Monitor learner progress and jump into individual performance records.</p>
+</section>
+
+<form method="get" asp-area="Teacher" asp-controller="Students" asp-action="Index" class="row mb-4">
+    <input class="form-control" type="search" name="search" value="@Model.SearchQuery" placeholder="Search by student or course..." style="max-width:340px" />
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+    {
+        <a class="btn btn-ghost btn-sm" asp-area="Teacher" asp-controller="Students" asp-action="Index">Reset</a>
+    }
+</form>
+
+@if (Model.Students.Count == 0)
+{
+    <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+             model="@(new EmptyStateViewModel { Title = "No students found", Message = "Try a different search term.", IconName = "users" })" />
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Student</th><th>Grade</th><th>Course</th><th>Progress</th><th>Avg Score</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Students)
+                {
+                    <tr>
+                        <td><strong>@s.StudentName</strong></td>
+                        <td class="meta">@s.Grade</td>
+                        <td>@s.CourseName</td>
+                        <td>@s.ProgressPercent%</td>
+                        <td>@s.AverageScorePercent%</td>
+                        <td><a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Students" asp-action="Performance" asp-route-studentId="@s.StudentId">Performance &rarr;</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

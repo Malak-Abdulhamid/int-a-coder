@@ -1,0 +1,96 @@
+@model GuardianDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Breadcrumb"] = "Dashboard";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <p class="eyebrow">Guardian workspace</p>
+            <h1>Support their journey, one step at a time.</h1>
+            <p class="text-muted">Welcome, @Model.GuardianName. A clear, caring view of your children’s learning.</p>
+        </div>
+        <a class="btn btn-primary" asp-area="Guardian" asp-controller="Children" asp-action="Link">+ Link Child</a>
+    </div>
+</section>
+
+<div class="stack-lg">
+    <div class="privacy-notice">
+        <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("shield")" />
+        <div>
+            <strong>Read-only guardian access</strong>
+            <p class="meta">Only verified linked children are visible. You can follow progress, grades, and feedback, but cannot submit work or alter grades.</p>
+        </div>
+    </div>
+
+    @if (Model.LinkedChildren.Count == 0)
+    {
+        <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+                 model="@(new EmptyStateViewModel { Title = "No linked children yet", Message = "Link your child’s student account using their verified phone number to follow their courses and grades.", ActionText = "Link a Child", ActionUrl = Url.Action("Link", "Children", new { area = "Guardian" }), IconName = "link" })" />
+    }
+    else
+    {
+        <section class="child-cards">
+            @foreach (var child in Model.LinkedChildren)
+            {
+                var initials = string.Concat(child.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+                <article class="child-card @(child.IsVerified ? "is-verified" : "is-pending")">
+                    <div class="child-card-head">
+                        <span class="avatar">@initials</span>
+                        <div>
+                            <p class="child-card-name">@child.FullName</p>
+                            <p class="meta">@child.StudyYear@(string.IsNullOrWhiteSpace(child.School) ? "" : $" · {child.School}")</p>
+                        </div>
+                    </div>
+
+                    <div class="row" style="justify-content:space-between">
+                        @if (child.IsVerified)
+                        {
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Verified", "success"))" />
+                            <span class="meta"><strong>@child.OverallProgressPercent%</strong> progress</span>
+                        }
+                        else
+                        {
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Pending", "warning"))" />
+                            <span class="meta">Waiting for verification</span>
+                        }
+                    </div>
+
+                    @if (child.IsVerified)
+                    {
+                        <div class="row">
+                            <a class="btn btn-primary btn-sm" asp-area="Guardian" asp-controller="Children" asp-action="Overview" asp-route-studentId="@child.StudentId">Academic overview &rarr;</a>
+                            <a class="btn btn-secondary btn-sm" asp-area="Guardian" asp-controller="Grades" asp-action="Index" asp-route-studentId="@child.StudentId">Grades</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="meta">Academic records stay private until the phone verification completes.</p>
+                    }
+                </article>
+            }
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="h3">Recent academic activity</h2>
+                <a class="meta" asp-area="Guardian" asp-controller="Notifications" asp-action="Index">All notifications &rarr;</a>
+            </div>
+            @foreach (var act in Model.RecentActivity)
+            {
+                <div class="activity-row">
+                    <div class="row" style="justify-content:space-between">
+                        <strong>@act.Title</strong>
+                        <span class="meta">@act.TimeAgo</span>
+                    </div>
+                    <p class="meta">@act.ChildName &middot; @act.Details</p>
+                </div>
+            }
+        </section>
+    }
+</div>

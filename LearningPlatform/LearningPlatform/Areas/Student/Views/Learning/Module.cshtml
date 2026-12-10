@@ -1,0 +1,121 @@
+@model ModuleOverviewViewModel
+@{
+    ViewData["Title"] = Model.ModuleName;
+    ViewData["Breadcrumb"] = $"{Model.CourseName} / Module {Model.ModuleOrder}";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName &middot; Module @Model.ModuleOrder</p>
+    <h1>@Model.ModuleName</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="text-muted">@Model.Description</p>
+    }
+</section>
+
+<div class="stack-lg">
+    @if (Model.CourseModules.Count > 1)
+    {
+        <section class="card stack" style="gap:10px">
+            <h2 class="h3">Course Modules</h2>
+            <div class="stack" style="gap:8px">
+                @foreach (var cm in Model.CourseModules.OrderBy(m => m.ModuleOrder))
+                {
+                    var isCurrent = cm.ModuleId == Model.ModuleId;
+                    <div class="row" style="justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--color-divider)">
+                        <div>
+                            <strong>Module @cm.ModuleOrder: @cm.Name</strong>
+                            <span class="meta"> &middot; @cm.LessonCount lessons &middot; @(cm.Price <= 0 ? "Free" : $"{cm.Price:N0} EGP")</span>
+                        </div>
+                        @if (isCurrent)
+                        {
+                            <span class="badge badge-success">Current</span>
+                        }
+                        else if (cm.IsEnrolled)
+                        {
+                            <a class="btn btn-secondary btn-sm" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@cm.ModuleId">Open &rarr;</a>
+                        }
+                        else
+                        {
+                            <form method="post" asp-area="Student" asp-controller="Courses" asp-action="Enroll" data-enroll-form style="display:inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="moduleId" value="@cm.ModuleId" />
+                                <button type="submit" class="btn btn-primary btn-sm">Enroll Free</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="card card-mint card-feature">
+        <div class="row" style="justify-content:space-between">
+            <strong>Module progress</strong>
+            <span><strong>@Model.ModuleProgressPercent%</strong></span>
+        </div>
+        <div class="progress mt-3"><div class="progress-bar" style="width: @Model.ModuleProgressPercent%"></div></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="h3">Lessons &middot; Follow this order</h2>
+            <span class="meta">Complete each lesson to unlock the next</span>
+        </div>
+
+        <ol class="lesson-list">
+            @foreach (var lesson in Model.Lessons.OrderBy(l => l.LessonOrder))
+            {
+                <li class="lesson-row @(lesson.IsLocked ? "is-locked" : null)">
+                    <div>
+                        <p class="lesson-row-title">@lesson.LessonOrder. @lesson.Title</p>
+                        @if (!string.IsNullOrWhiteSpace(lesson.Summary))
+                        {
+                            <p class="meta">@lesson.Summary</p>
+                        }
+                        <div class="row mt-3">
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(lesson.Status)" />
+                            @if (lesson.HasQuiz) { <span class="badge badge-neutral">Optional quiz</span> }
+                            @if (lesson.HasAssignment) { <span class="badge badge-neutral">Assignment</span> }
+                        </div>
+                    </div>
+                    <div>
+                        @if (lesson.IsLocked)
+                        {
+                            <button type="button" class="btn btn-secondary btn-sm" disabled>Locked</button>
+                        }
+                        else
+                        {
+                            <a class="btn btn-primary btn-sm" asp-area="Student" asp-controller="Learning" asp-action="Lesson" asp-route-lessonId="@lesson.LessonId">
+                                @(lesson.Status == "Completed" ? "Review lesson" : "Open lesson →")
+                            </a>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+
+    <section class="card">
+        <div class="row" style="justify-content:space-between">
+            <div>
+                <span class="badge badge-warning">Mandatory Module Quiz</span>
+                <h2 class="h3 mt-3">@Model.MandatoryQuizTitle</h2>
+                <p class="meta mt-3">Required to complete Module @Model.ModuleOrder.</p>
+            </div>
+            @if (Model.IsMandatoryQuizUnlocked)
+            {
+                <a class="btn btn-primary" asp-area="Student" asp-controller="Assessments" asp-action="TakeQuiz"
+                   asp-route-quizId="@Model.MandatoryQuizId" asp-route-type="Module">Take module quiz &rarr;</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary" disabled>Complete lessons to unlock</button>
+            }
+        </div>
+    </section>
+</div>

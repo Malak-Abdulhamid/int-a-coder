@@ -1,0 +1,36 @@
+@model CourseAnalyticsViewModel
+@{
+    ViewData["Title"] = "Course Analytics";
+    ViewData["Breadcrumb"] = "Course Analytics";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Teacher analytics</p>
+    <h1>@Model.CourseName</h1>
+    <p class="text-muted">Module-by-module completion and average quiz performance.</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-4">
+        <div class="metric-card"><p class="meta">Enrolled</p><p class="metric-value">@Model.TotalEnrolled</p></div>
+        <div class="metric-card"><p class="meta">Completion rate</p><p class="metric-value">@Model.CompletionRatePercent%</p></div>
+        <div class="metric-card"><p class="meta">Avg quiz score</p><p class="metric-value">@Model.AvgQuizScorePercent%</p></div>
+        <div class="metric-card"><p class="meta">Rating</p><p class="metric-value">&#9733; @Model.AverageRating.ToString("0.0")</p></div>
+    </section>
+
+    <section class="card">
+        <h2 class="h3 mb-3">Module completion breakdown</h2>
+        @foreach (var m in Model.Modules)
+        {
+            <div class="stat-bar-row">
+                <div class="row" style="justify-content:space-between">
+                    <strong>@m.ModuleName</strong>
+                    <span class="meta">@m.CompletionPercent% complete &middot; Avg quiz @m.AvgQuizScorePercent%</span>
+                </div>
+                <div class="progress"><div class="progress-bar" style="width: @m.CompletionPercent%"></div></div>
+            </div>
+        }
+    </section>
+</div>

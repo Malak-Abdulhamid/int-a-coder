@@ -1,0 +1,40 @@
+@model StudentPerformanceViewModel
+@{
+    ViewData["Title"] = $"Performance · {Model.StudentName}";
+    ViewData["Breadcrumb"] = $"Students / {Model.StudentName}";
+    ViewData["ActiveNav"] = "Students";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName &middot; @Model.Grade</p>
+    <h1>@Model.StudentName</h1>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-3">
+        <div class="metric-card"><p class="meta">Progress</p><p class="metric-value">@Model.ProgressPercent%</p></div>
+        <div class="metric-card"><p class="meta">Lessons completed</p><p class="metric-value">@Model.CompletedLessons / @Model.TotalLessons</p></div>
+        <div class="metric-card"><p class="meta">Average score</p><p class="metric-value">@Model.AverageScorePercent%</p></div>
+    </section>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Assessment</th><th>Type</th><th>Score</th><th>Status</th><th>Submitted</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Assessments)
+                {
+                    <tr>
+                        <td><strong>@a.AssessmentTitle</strong></td>
+                        <td><span class="badge badge-neutral">@a.Type</span></td>
+                        <td>@(a.Grade.HasValue ? $"{a.Grade:0.##} / {a.MaxGrade:0.##}" : "Pending")</td>
+                        <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(a.Status == "Graded" ? new StatusBadgeViewModel("Graded", "success") : new StatusBadgeViewModel("Submitted", "warning"))" /></td>
+                        <td class="meta">@a.SubmittedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

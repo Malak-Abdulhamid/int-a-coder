@@ -1,0 +1,54 @@
+@model AdminSettingsViewModel
+@{
+    ViewData["Title"] = "Platform Settings";
+    ViewData["Breadcrumb"] = "Settings";
+    ViewData["ActiveNav"] = "Settings";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Platform policy configuration (NFR-MAINT-04)</p>
+    <h1>Settings</h1>
+</section>
+
+<section class="card" style="max-width:760px">
+    <form method="post" asp-area="Admin" asp-controller="Settings" asp-action="Index" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="TeacherSharePercent"></label>
+                <input class="form-control" asp-for="TeacherSharePercent" type="number" min="1" max="100" />
+                <span class="form-error" asp-validation-for="TeacherSharePercent"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="CourseLifecycleMonths"></label>
+                <input class="form-control" asp-for="CourseLifecycleMonths" type="number" min="1" max="60" />
+                <span class="form-error" asp-validation-for="CourseLifecycleMonths"></span>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="ProgressiveHoldDays"></label>
+                <input class="form-control" asp-for="ProgressiveHoldDays" type="number" min="1" max="90" />
+                <span class="form-error" asp-validation-for="ProgressiveHoldDays"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="FullyRecordedHoldHours"></label>
+                <input class="form-control" asp-for="FullyRecordedHoldHours" type="number" min="1" max="168" />
+                <span class="form-error" asp-validation-for="FullyRecordedHoldHours"></span>
+            </div>
+        </div>
+
+        <label class="form-check">
+            <input asp-for="RequireFirstLessonBeforeApproval" />
+            <span>Require at least the first lesson prepared before paid-course approval (UC-13)</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary mt-3">Save settings</button>
+    </form>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

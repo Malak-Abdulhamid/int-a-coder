@@ -1,0 +1,48 @@
+@model QuizResultViewModel
+@{
+    ViewData["Title"] = "Quiz Result";
+    ViewData["Breadcrumb"] = "Quiz Result";
+    ViewData["ActiveNav"] = "Grades & Feedback";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.QuizType Quiz &middot; Attempt @Model.AttemptNumber</p>
+    <h1>@Model.QuizTitle</h1>
+    <p class="meta">Submitted @Model.SubmittedAt.ToString("dd MMM yyyy, HH:mm")</p>
+</section>
+
+<div class="stack-lg">
+    <section class="result-score-box">
+        <p class="eyebrow">Score</p>
+        <p class="result-score mt-3">
+            @(Model.Grade.HasValue ? $"{Model.Grade:0.##} / {Model.TotalMarks:0.##}" : $"Pending / {Model.TotalMarks:0.##}")
+        </p>
+        <div class="mt-3">
+            @if (Model.HasPendingManualGrading)
+            {
+                <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Pending Manual Grading", "warning"))" />
+            }
+            else
+            {
+                <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Graded", "success"))" />
+            }
+        </div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Feedback))
+    {
+        <partial name="~/Views/Shared/Partials/_AlertBanner.cshtml"
+                 model="@(new AlertBannerViewModel { Type = Model.HasPendingManualGrading ? "warning" : "success", Title = "Grading notes", Message = Model.Feedback, Dismissible = false })" />
+    }
+
+    <div class="row">
+        @if (Model.ReturnModuleId.HasValue)
+        {
+            <a class="btn btn-primary" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@Model.ReturnModuleId">Continue learning &rarr;</a>
+        }
+        <a class="btn btn-secondary" asp-area="Student" asp-controller="Grades" asp-action="Index">View all grades</a>
+    </div>
+</div>

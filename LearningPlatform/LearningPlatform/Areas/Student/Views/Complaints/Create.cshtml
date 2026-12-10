@@ -1,0 +1,96 @@
+@model StudentComplaintFormViewModel
+@{
+    ViewData["Title"] = "Submit Complaint";
+    ViewData["Breadcrumb"] = "Submit Complaint";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Support &amp; feedback</p>
+    <h1>Submit a Complaint</h1>
+    <p class="text-muted">Report a technical issue or raise a concern about a teacher or teaching assistant.</p>
+</section>
+
+<div class="student-split">
+    <section class="card">
+        <h2 class="h3 mb-3">New ticket</h2>
+        <form method="post" asp-area="Student" asp-controller="Complaints" asp-action="Create" class="stack" data-complaint-form novalidate>
+            @Html.AntiForgeryToken()
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="form-group">
+                <label class="form-label" asp-for="Type"></label>
+                <select class="form-select" asp-for="Type" data-complaint-type>
+                    <option value="Tech">Technical issue (Tech)</option>
+                    <option value="Teacher">Teacher</option>
+                    <option value="TeachingAssistant">Teaching Assistant</option>
+                </select>
+                <span class="form-error" asp-validation-for="Type"></span>
+            </div>
+
+            <div class="form-group" data-complaint-target="Teacher" @(Model.Type != "Teacher" ? "hidden" : null)>
+                <label class="form-label" asp-for="TargetTeacherId"></label>
+                <select class="form-select" asp-for="TargetTeacherId">
+                    <option value="">Select teacher...</option>
+                    @foreach (var opt in Model.AvailableTeachers)
+                    {
+                        <option value="@opt.Id">@opt.Label</option>
+                    }
+                </select>
+                <span class="form-error" asp-validation-for="TargetTeacherId"></span>
+            </div>
+
+            <div class="form-group" data-complaint-target="TeachingAssistant" @(Model.Type != "TeachingAssistant" ? "hidden" : null)>
+                <label class="form-label" asp-for="TargetAssistantId"></label>
+                <select class="form-select" asp-for="TargetAssistantId">
+                    <option value="">Select teaching assistant...</option>
+                    @foreach (var opt in Model.AvailableAssistants)
+                    {
+                        <option value="@opt.Id">@opt.Label</option>
+                    }
+                </select>
+                <span class="form-error" asp-validation-for="TargetAssistantId"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="Description"></label>
+                <textarea class="form-control" asp-for="Description" rows="5" placeholder="Describe what happened clearly so our team can help..."></textarea>
+                <span class="form-error" asp-validation-for="Description"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit complaint</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="h3 mb-3">Your previous tickets</h2>
+        @if (Model.PreviousComplaints.Count == 0)
+        {
+            <p class="meta">You haven’t submitted any complaints.</p>
+        }
+        else
+        {
+            <div class="stack">
+                @foreach (var t in Model.PreviousComplaints)
+                {
+                    <article class="upcoming-item">
+                        <div class="row" style="justify-content:space-between">
+                            <strong>#@t.TicketId &middot; @t.Type@(t.TargetName is not null ? $" ({t.TargetName})" : "")</strong>
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(t.Status)" />
+                        </div>
+                        <p class="meta">@t.Description</p>
+                        <span class="meta">@t.CreatedAt.ToString("dd MMM yyyy")</span>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

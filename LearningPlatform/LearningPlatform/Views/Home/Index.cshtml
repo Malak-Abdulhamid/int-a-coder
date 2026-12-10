@@ -1,0 +1,183 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Learn Today, Build Tomorrow";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+}
+
+<section class="landing-hero">
+    <div>
+        <h1 class="hero-headline">
+            Learn Today,
+            <span class="accent-line">Build Tomorrow.</span>
+        </h1>
+        <p class="hero-lead">
+            Learn to think, build and solve with coding courses made for secondary school.
+            Small steps today. Possibilities for tomorrow.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register" asp-route-role="Student">Start Learning Free &rarr;</a>
+            <a class="btn btn-secondary btn-lg" asp-controller="Courses" asp-action="Index">View Courses</a>
+        </div>
+    </div>
+
+    <div class="hero-code-card" aria-hidden="true">
+        <div class="hero-code-bar">
+            <span class="hero-code-dots"><span></span><span></span><span></span></span>
+            <span class="hero-code-filename">&lt;/&gt; codex.py</span>
+        </div>
+        <div class="hero-code-body">
+            <div class="hero-code-line"><span class="hero-code-ln">1</span><span class="hero-code-cm"># Learn today, build tomorrow</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">2</span><span><span class="hero-code-kw">def</span> <span class="hero-code-fn">build_future</span>(student):</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">3</span><span>    skills = [<span class="hero-code-str">"logic"</span>, <span class="hero-code-str">"code"</span>, <span class="hero-code-str">"problem_solving"</span>]</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">4</span><span>    <span class="hero-code-kw">for</span> skill <span class="hero-code-kw">in</span> skills:</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">5</span><span>        student.<span class="hero-code-fn">practice</span>(skill)</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">6</span><span>    <span class="hero-code-kw">return</span> student.<span class="hero-code-fn">ready</span>()</span></div>
+            <div class="hero-code-line"><span class="hero-code-ln">7</span><span></span></div>
+        </div>
+    </div>
+</section>
+
+<div class="trust-strip" aria-label="Platform highlights">
+    <span>A learning community built with educators</span>
+    <div class="trust-strip-tags">
+        <span>1st Secondary</span>
+        <span>2nd Secondary</span>
+        <span>@Model.TotalStudents.ToString("N0")+ Learners</span>
+    </div>
+</div>
+
+<section class="landing-section" id="how-it-works">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Built for learning, designed with care</p>
+            <h2>How It Works</h2>
+        </div>
+    </div>
+    <div class="grid grid-3">
+        <article class="step-card">
+            <span class="step-number" aria-hidden="true">1</span>
+            <div>
+                <h3>Find Your Course</h3>
+                <p>Join your school class or explore a beginner-friendly learning path for 1st and 2nd Secondary.</p>
+            </div>
+        </article>
+        <article class="step-card">
+            <span class="step-number" aria-hidden="true">2</span>
+            <div>
+                <h3>Try For Yourself</h3>
+                <p>Read a little, code a little. Get hints, try free modules, and build understanding as you go.</p>
+            </div>
+        </article>
+        <article class="step-card">
+            <span class="step-number" aria-hidden="true">3</span>
+            <div>
+                <h3>Show What You Know</h3>
+                <p>Complete quizzes &amp; assignments, then use teacher feedback to take your next step.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="landing-section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Module-by-module EGP pricing</p>
+            <h2>Featured Courses</h2>
+        </div>
+        <a class="btn btn-secondary btn-sm" asp-controller="Courses" asp-action="Index">Browse all @Model.TotalCourses courses &rarr;</a>
+    </div>
+
+    <div class="grid grid-3">
+        @foreach (var course in Model.FeaturedCourses)
+        {
+            <article class="course-card">
+                @if (!string.IsNullOrWhiteSpace(course.ImageUrl))
+                {
+                    <div style="width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:inherit">
+                        <img src="@course.ImageUrl" alt="@course.Name" class="course-cover-img" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';" />
+                    </div>
+                    <div class="code-banner @(course.BannerTone == "peach" ? "is-peach" : null)" style="display:none;flex-direction:column">
+                        <div class="code-banner-top">
+                            <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="code-lang">@course.LanguageTag</span>
+                        </div>
+                        <pre>@course.CodeSnippet</pre>
+                    </div>
+                }
+                else
+                {
+                    <div class="code-banner @(course.BannerTone == "peach" ? "is-peach" : null)">
+                        <div class="code-banner-top">
+                            <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="code-lang">@course.LanguageTag</span>
+                        </div>
+                        <pre>@course.CodeSnippet</pre>
+                    </div>
+                }
+                <div class="course-card-body">
+                    <h3 class="course-card-title">
+                        <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">@course.Name</a>
+                    </h3>
+                    <p class="course-card-meta">@course.TeacherName &middot; @course.Grade &middot; @course.Term</p>
+                    <p class="course-card-stats">
+                        <span>@course.ModuleCount modules</span>
+                        <span>&middot;</span>
+                        <span>&#9733; @course.AverageRating.ToString("0.0") (@course.ReviewCount)</span>
+                    </p>
+                </div>
+                <div class="course-card-footer">
+                    <span class="course-price">@course.PriceDisplay</span>
+                    <a class="btn btn-primary btn-sm" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">View course &rarr;</a>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="landing-section" id="for-roles">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">One learning journey&hellip; a whole support team</p>
+            <h2>Built for every role</h2>
+        </div>
+    </div>
+    <div class="grid grid-3">
+        <article class="role-card">
+            <div>
+                <p class="eyebrow">For Students</p>
+                <h3 class="mt-3">Learn at your pace</h3>
+                <p class="text-muted mt-3">Keep courses, quizzes and assignments organised in one school workspace.</p>
+            </div>
+            <a class="role-card-link" asp-controller="Account" asp-action="Register" asp-route-role="Student">Create student account &rarr;</a>
+        </article>
+        <article class="role-card">
+            <div>
+                <p class="eyebrow">For Teachers</p>
+                <h3 class="mt-3">Teach with clarity</h3>
+                <p class="text-muted mt-3">Plan modules, spot who needs support and give feedback that moves learning forward.</p>
+            </div>
+            <a class="role-card-link" asp-controller="Account" asp-action="Register" asp-route-role="Teacher">Explore teaching tools &rarr;</a>
+        </article>
+        <article class="role-card">
+            <div>
+                <p class="eyebrow">For Guardians</p>
+                <h3 class="mt-3">Stay informed</h3>
+                <p class="text-muted mt-3">See your child’s progress and upcoming deadlines, without looking over their shoulder.</p>
+            </div>
+            <a class="role-card-link" asp-controller="Account" asp-action="Register" asp-route-role="Guardian">See guardian access &rarr;</a>
+        </article>
+    </div>
+</section>
+
+<section class="landing-section">
+    <div class="privacy-banner">
+        <div>
+            <p class="eyebrow">Our Privacy Approach</p>
+            <h2 class="mt-3">Private learner progress, clear permissions</h2>
+            <p class="text-muted mt-3">School-managed access, verified guardian linking, and no public student profiles.</p>
+        </div>
+        <a class="btn btn-secondary" asp-controller="Home" asp-action="Privacy">Read privacy approach</a>
+    </div>
+</section>

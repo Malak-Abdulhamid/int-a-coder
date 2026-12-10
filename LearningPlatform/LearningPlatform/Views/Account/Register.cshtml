@@ -1,0 +1,184 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign up";
+    var role = Model.Role is "Teacher" or "Guardian" ? Model.Role : "Student";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-grid">
+    <section class="auth-aside">
+        <span class="auth-pill">Join the int(a) coder community</span>
+        <p class="display auth-headline">Your next chapter<br />starts here.</p>
+        <p class="text-muted">Create your Student, Teacher, or Guardian account to join Egypt’s secondary coding community.</p>
+
+        <div class="auth-code-card" aria-hidden="true">
+            <div class="auth-code-window">
+                <div class="code-banner-top">
+                    <span class="code-dots"><span></span><span></span><span></span></span>
+                    <span class="code-lang">Py</span>
+                </div>
+                <pre>for step in range(5):
+    learn()
+    build_tomorrow()</pre>
+            </div>
+            <h3>Small steps. Big possibilities.</h3>
+            <p class="meta">Private learner profiles &middot; Clear permissions &middot; Verified guardian linking.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="auth-card" data-role-switcher>
+            <h1>Create your account</h1>
+            <p class="text-muted mt-3">Choose your role below. The form adjusts to the details needed for your workspace.</p>
+
+            <div class="role-switcher" role="group" aria-label="Account role">
+                @foreach (var r in new[] { "Student", "Teacher", "Guardian" })
+                {
+                    var isActive = string.Equals(role, r, StringComparison.OrdinalIgnoreCase);
+                    <button type="button" class="role-pill @(isActive ? "is-active" : null)"
+                            data-role-option="@r" aria-pressed="@(isActive ? "true" : "false")">
+                        @if (isActive) { <span aria-hidden="true">&#10003;</span> }
+                        @r
+                    </button>
+                }
+            </div>
+
+            <form class="auth-form" method="post" asp-controller="Account" asp-action="Register" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Role" value="@role" data-role-input />
+
+                <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+                <div class="auth-form-row">
+                    <div class="form-group">
+                        <label class="form-label" asp-for="FirstName"></label>
+                        <input class="form-control" asp-for="FirstName" autocomplete="given-name" placeholder="Mariam" />
+                        <span class="form-error" asp-validation-for="FirstName"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" asp-for="SecondName"></label>
+                        <input class="form-control" asp-for="SecondName" autocomplete="family-name" placeholder="Hassan" />
+                        <span class="form-error" asp-validation-for="SecondName"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Email"></label>
+                    <input class="form-control" asp-for="Email" type="email" autocomplete="email" placeholder="name@school.edu.eg" />
+                    <span class="form-error" asp-validation-for="Email"></span>
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Password"></label>
+                        <div class="input-group">
+                            <input class="form-control" asp-for="Password" autocomplete="new-password" placeholder="At least 8 characters" style="padding-left:14px;padding-right:42px" />
+                            <button type="button" class="input-action" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("eye")" />
+                            </button>
+                        </div>
+                        <span class="form-error" asp-validation-for="Password"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" asp-for="ConfirmPassword"></label>
+                        <div class="input-group">
+                            <input class="form-control" asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Repeat password" style="padding-left:14px;padding-right:42px" />
+                            <button type="button" class="input-action" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("eye")" />
+                            </button>
+                        </div>
+                        <span class="form-error" asp-validation-for="ConfirmPassword"></span>
+                    </div>
+                </div>
+
+                @* Student-specific fields *@
+                <fieldset class="role-fieldset" data-role-panel="Student" @(role != "Student" ? "hidden disabled" : null)>
+                    <legend>Student details</legend>
+                    <div class="auth-form-row">
+                        <div class="form-group">
+                            <label class="form-label" asp-for="StudyYear"></label>
+                            <select class="form-select" asp-for="StudyYear">
+                                <option value="">Select study year</option>
+                                <option value="First Secondary">First Secondary</option>
+                                <option value="Second Secondary">Second Secondary</option>
+                            </select>
+                            <span class="form-error" asp-validation-for="StudyYear"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Age"></label>
+                            <input class="form-control" asp-for="Age" type="number" min="10" max="25" placeholder="15" />
+                            <span class="form-error" asp-validation-for="Age"></span>
+                        </div>
+                    </div>
+                    <div class="auth-form-row">
+                        <div class="form-group">
+                            <label class="form-label" asp-for="School"></label>
+                            <input class="form-control" asp-for="School" placeholder="Al Salam Secondary School" />
+                            <span class="form-error" asp-validation-for="School"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" asp-for="PhoneNumber">Phone number (optional)</label>
+                            <input class="form-control" asp-for="PhoneNumber" type="tel" maxlength="11" placeholder="01012345678" />
+                            <span class="form-hint">11 digits (e.g., 01012345678).</span>
+                            <span class="form-error" asp-validation-for="PhoneNumber"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                @* Teacher-specific fields *@
+                <fieldset class="role-fieldset" data-role-panel="Teacher" @(role != "Teacher" ? "hidden disabled" : null)>
+                    <legend>Teacher profile</legend>
+                    <div class="auth-form-row">
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Age"></label>
+                            <input class="form-control" asp-for="Age" type="number" min="20" placeholder="28" />
+                            <span class="form-error" asp-validation-for="Age"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" asp-for="ExperienceYear"></label>
+                            <input class="form-control" asp-for="ExperienceYear" type="number" min="0" placeholder="5" />
+                            <span class="form-error" asp-validation-for="ExperienceYear"></span>
+                        </div>
+                    </div>
+                    <div class="auth-form-row">
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Degree"></label>
+                            <input class="form-control" asp-for="Degree" placeholder="B.Sc. Computer Science" />
+                            <span class="form-error" asp-validation-for="Degree"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" asp-for="School"></label>
+                            <input class="form-control" asp-for="School" placeholder="Al Salam Secondary School" />
+                            <span class="form-error" asp-validation-for="School"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                @* Guardian-specific fields (PhoneNumber required per UC-24) *@
+                <fieldset class="role-fieldset" data-role-panel="Guardian" @(role != "Guardian" ? "hidden disabled" : null)>
+                    <legend>Guardian details</legend>
+                    <div class="form-group">
+                        <label class="form-label" asp-for="PhoneNumber">Phone number (required)</label>
+                        <input class="form-control" asp-for="PhoneNumber" type="tel" required maxlength="11" placeholder="01098765432" />
+                        <span class="form-hint">Must be exactly 11 digits (e.g., 01098765432).</span>
+                        <span class="form-error" asp-validation-for="PhoneNumber"></span>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-3" data-role-submit>
+                    Create @role account &rarr;
+                </button>
+
+                <p class="auth-footer-link">
+                    Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a>
+                </p>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

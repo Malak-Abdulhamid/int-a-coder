@@ -1,0 +1,94 @@
+@model TeacherDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Breadcrumb"] = "Dashboard";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <p class="eyebrow">Teacher workspace</p>
+            <h1>Good teaching moves everyone forward.</h1>
+            <p class="text-muted">Hello, @Model.TeacherName. Here’s how your courses and learners are doing.</p>
+        </div>
+        <a class="btn btn-primary" asp-area="Teacher" asp-controller="Courses" asp-action="Create">+ Create Course</a>
+    </div>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-4">
+        <div class="metric-card">
+            <p class="meta">Enrolled students</p>
+            <p class="metric-value">@Model.EnrolledStudentsCount</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Active this week</p>
+            <p class="metric-value">@Model.ActiveThisWeekCount</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Average quiz score</p>
+            <p class="metric-value">@Model.AverageQuizScorePercent%</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Needs grading</p>
+            <p class="metric-value">@Model.NeedsGradingCount</p>
+        </div>
+    </section>
+
+    <div class="teacher-split">
+        <section class="card">
+            <div class="card-header">
+                <h2 class="h3">Daily active learners (last 7 days)</h2>
+                <a class="meta" asp-area="Teacher" asp-controller="Analytics" asp-action="Index">Full analytics &rarr;</a>
+            </div>
+            <div class="bar-chart" aria-label="Weekly active learners">
+                @foreach (var pt in Model.WeeklyActivity)
+                {
+                    <div class="bar-col">
+                        <span class="meta">@pt.Count</span>
+                        <div class="bar-fill" style="height: @pt.HeightPercent%"></div>
+                        <span class="meta">@pt.Day</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="balance-card">
+            <p class="eyebrow">Earnings at a glance</p>
+            <p class="balance-amount">@Model.AvailableBalanceEgp.ToString("N0") EGP</p>
+            <p class="meta">Available balance &middot; @Model.OnHoldBalanceEgp.ToString("N0") EGP on hold (7-day / 24-hour)</p>
+            <a class="btn btn-secondary btn-sm mt-4" asp-area="Teacher" asp-controller="Earnings" asp-action="Index">View earnings &rarr;</a>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="h3">Your courses</h2>
+            <a class="meta" asp-area="Teacher" asp-controller="Courses" asp-action="Index">Manage all &rarr;</a>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Course</th><th>Grade / Term</th><th>Students</th><th>From Price</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Courses.Take(4))
+                    {
+                        <tr>
+                            <td><strong>@c.Name</strong></td>
+                            <td class="meta">@c.Grade &middot; @c.Term</td>
+                            <td>@c.EnrolledStudents</td>
+                            <td>@(c.MinModulePriceEgp <= 0 ? "Free" : $"{c.MinModulePriceEgp:N0} EGP")</td>
+                            <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(c.Status)" /></td>
+                            <td><a class="btn btn-secondary btn-sm" asp-area="Teacher" asp-controller="Courses" asp-action="Manage" asp-route-id="@c.CourseId">Manage</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

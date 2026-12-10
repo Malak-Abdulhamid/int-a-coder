@@ -1,0 +1,139 @@
+/* Codex authentication pages — Login & 3-Role Registration */
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr);
+    gap: var(--space-6);
+    align-items: start;
+    padding-block: var(--space-3) var(--space-5);
+}
+
+.auth-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+.auth-pill {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-teal);
+    background: var(--color-info-surface);
+    font-size: var(--font-size-meta);
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-body);
+}
+.auth-headline {
+    font-size: clamp(36px, 4.2vw, 50px);
+    line-height: 1.08;
+}
+.auth-code-card {
+    background: var(--color-mint);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-feature);
+    padding: var(--space-4);
+}
+.auth-code-window {
+    background: rgba(255, 255, 255, .28);
+    border: var(--border);
+    border-radius: 10px;
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+.auth-code-window pre {
+    margin-top: var(--space-3);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-body);
+}
+.auth-code-card h3 { font-size: 24px; margin-bottom: var(--space-1); }
+
+/* Right form card */
+.auth-card {
+    background: var(--color-white);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+}
+.auth-card h1 { font-size: 32px; }
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+.auth-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+/* Role switcher pills */
+.role-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+.role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-control);
+    border: var(--border);
+    background: var(--color-white);
+    color: var(--color-body);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+.role-pill.is-active,
+.role-pill[aria-pressed="true"] {
+    background: var(--color-mint);
+    box-shadow: 2px 2px 0 var(--color-navy);
+}
+.role-fieldset {
+    border: 0;
+    padding: var(--space-3) 0 0;
+    margin: 0;
+    border-top: 1px solid var(--color-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.role-fieldset legend {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--color-navy);
+    padding-right: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.auth-note {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-info-surface);
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-card);
+    font-size: 12px;
+    color: var(--color-body);
+}
+.auth-note strong { display: block; margin-bottom: 2px; }
+.auth-footer-link {
+    text-align: center;
+    margin-top: var(--space-3);
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+@media (max-width: 960px) {
+    .auth-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .auth-card { padding: var(--space-4); }
+    .auth-form-row { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,44 @@
+@model AdminUsersListViewModel
+@{
+    ViewData["Title"] = "Users";
+    ViewData["Breadcrumb"] = "Users";
+    ViewData["ActiveNav"] = "Users";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Platform directory</p>
+    <h1>Users</h1>
+</section>
+
+<div class="row mb-4" style="justify-content:space-between">
+    <div class="tabs">
+        @foreach (var r in new[] { "All", "Student", "Teacher", "TeachingAssistant", "Guardian", "Admin" })
+        {
+            <a class="tab @(Model.RoleFilter == r ? "is-active" : null)" asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-role="@r" asp-route-search="@Model.SearchQuery">@r</a>
+        }
+    </div>
+    <form method="get" asp-area="Admin" asp-controller="Users" asp-action="Index" class="row">
+        <input type="hidden" name="role" value="@Model.RoleFilter" />
+        <input class="form-control" type="search" name="search" value="@Model.SearchQuery" placeholder="Search name or email..." style="max-width:240px" />
+        <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>User</th><th>Role</th><th>Verification</th><th>Joined</th><th>Action</th></tr></thead>
+        <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr>
+                    <td><strong>@u.FullName</strong><br /><span class="meta">@u.Email</span></td>
+                    <td><span class="badge badge-info">@u.Role</span></td>
+                    <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(u.IsVerified ? new StatusBadgeViewModel("Verified", "success") : new StatusBadgeViewModel("Pending", "warning"))" /></td>
+                    <td class="meta">@u.JoinedAt.ToString("dd MMM yyyy")</td>
+                    <td><a class="btn btn-secondary btn-sm" asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@u.UserId">Details &rarr;</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

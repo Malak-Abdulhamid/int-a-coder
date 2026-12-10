@@ -1,0 +1,57 @@
+@model GuardianProfileViewModel
+@{
+    ViewData["Title"] = "Profile & Settings";
+    ViewData["Breadcrumb"] = "Profile & Settings";
+    ViewData["ActiveNav"] = "Profile & Settings";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Guardian workspace</p>
+    <h1>Profile &amp; Settings</h1>
+</section>
+
+<section class="card" style="max-width:720px">
+    <form method="post" asp-area="Guardian" asp-controller="Profile" asp-action="Index" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="FirstName"></label>
+                <input class="form-control" asp-for="FirstName" />
+                <span class="form-error" asp-validation-for="FirstName"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SecondName"></label>
+                <input class="form-control" asp-for="SecondName" />
+                <span class="form-error" asp-validation-for="SecondName"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="guardian-email">Email address</label>
+            <input id="guardian-email" class="form-control" value="@Model.Email" disabled />
+            <input type="hidden" asp-for="Email" />
+        </div>
+
+        <div class="form-group">
+            <div class="row" style="justify-content:space-between">
+                <label class="form-label" asp-for="PhoneNumber"></label>
+                <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                         model="@(Model.PhoneVerified ? new StatusBadgeViewModel("Verified", "success") : new StatusBadgeViewModel("Pending", "warning"))" />
+            </div>
+            <input class="form-control" asp-for="PhoneNumber" type="tel" />
+            <span class="form-hint">A verified phone number is required for linking student accounts (UC-24).</span>
+            <span class="form-error" asp-validation-for="PhoneNumber"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save changes</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

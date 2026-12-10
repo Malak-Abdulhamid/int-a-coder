@@ -1,0 +1,73 @@
+@model StudentProgressViewModel
+@{
+    ViewData["Title"] = "Progress & Activity";
+    ViewData["Breadcrumb"] = "Progress & Activity";
+    ViewData["ActiveNav"] = "Progress & Activity";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Student workspace</p>
+    <h1>Progress &amp; Activity</h1>
+    <p class="text-muted">Track your lesson completion across all enrolled courses.</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-3">
+        <div class="metric-card">
+            <p class="meta">Overall progress</p>
+            <p class="metric-value">@Model.OverallProgressPercent%</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Lessons completed</p>
+            <p class="metric-value">@Model.CompletedLessons / @Model.TotalLessons</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Modules completed</p>
+            <p class="metric-value">@Model.CompletedModules</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="h3 mb-3">Course progress</h2>
+        @foreach (var c in Model.CourseProgress)
+        {
+            <div class="course-row">
+                <span class="course-row-badge @(c.BannerTone == "peach" ? "is-peach" : null)">@c.LanguageTag</span>
+                <div class="course-row-body">
+                    <a class="course-row-title" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@c.ContinueModuleId">@c.CourseName</a>
+                    <p class="meta">@c.CompletedLessons / @c.TotalLessons lessons</p>
+                    <div class="course-row-progress">
+                        <div class="progress"><div class="progress-bar" style="width: @c.ProgressPercent%"></div></div>
+                        <span class="meta"><strong>@c.ProgressPercent%</strong></span>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="stack">
+        <h2 class="h3">Recent lesson activity</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Course</th><th>Module</th><th>Lesson</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.RecentLessons)
+                    {
+                        <tr>
+                            <td><strong>@row.CourseName</strong></td>
+                            <td>@row.ModuleName</td>
+                            <td>@row.LessonTitle</td>
+                            <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(row.Status)" /></td>
+                            <td><a class="btn btn-secondary btn-sm" asp-area="Student" asp-controller="Learning" asp-action="Lesson" asp-route-lessonId="@row.LessonId">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

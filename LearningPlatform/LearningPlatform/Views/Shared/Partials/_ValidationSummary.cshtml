@@ -1,0 +1,20 @@
+@* Renders ModelState errors in the Codex error banner. Place inside a <form>. *@
+@{
+    var hasErrors = !ViewContext.ViewData.ModelState.IsValid;
+}
+<div class="alert alert-error validation-summary @(hasErrors ? null : "validation-summary-valid")" role="alert" data-valmsg-summary="true">
+    <span class="alert-icon"><partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("error")" /></span>
+    <div class="alert-body">
+        <p class="alert-title">Please check the highlighted fields.</p>
+        <ul>
+            @foreach (var error in ViewContext.ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+            @if (!hasErrors)
+            {
+                <li style="display:none"></li>
+            }
+        </ul>
+    </div>
+</div>

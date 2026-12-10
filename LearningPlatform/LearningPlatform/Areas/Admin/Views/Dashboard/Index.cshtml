@@ -1,0 +1,81 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Breadcrumb"] = "Dashboard";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Admin workspace</p>
+    <h1>A clear view. A well-run learning community.</h1>
+    <p class="text-muted">Platform overview &middot; First &amp; Second Secondary.</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-4">
+        <div class="metric-card"><p class="meta">Pending paid courses</p><p class="metric-value">@Model.PendingCoursesCount</p></div>
+        <div class="metric-card"><p class="meta">Open complaints</p><p class="metric-value">@Model.OpenComplaintsCount</p></div>
+        <div class="metric-card"><p class="meta">Pending refunds</p><p class="metric-value">@Model.PendingRefundsCount</p></div>
+        <div class="metric-card"><p class="meta">Platform volume</p><p class="metric-value">@Model.PlatformRevenueEgp.ToString("N0") EGP</p></div>
+    </section>
+
+    <div class="admin-split">
+        <section class="card stack">
+            <div class="card-header">
+                <h2 class="h3">Paid course approval queue</h2>
+                <a class="meta" asp-area="Admin" asp-controller="Approvals" asp-action="Index">Review all &rarr;</a>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Course</th><th>Teacher</th><th>From Price</th><th>Readiness</th><th>Action</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.PendingCourses)
+                        {
+                            <tr>
+                                <td><strong>@c.CourseName</strong><br /><span class="meta">@c.Grade &middot; @c.Term</span></td>
+                                <td>@c.TeacherName</td>
+                                <td>@c.MinModulePriceEgp.ToString("N0") EGP</td>
+                                <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(c.HasFirstLessonPrepared && c.TeacherAcknowledgementAccepted ? new StatusBadgeViewModel("Ready", "success") : new StatusBadgeViewModel("Pending", "warning"))" /></td>
+                                <td><a class="btn btn-primary btn-sm" asp-area="Admin" asp-controller="Approvals" asp-action="Review" asp-route-id="@c.CourseId">Review</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="finance-panel stack">
+            <p class="eyebrow">Financial monitoring (EGP)</p>
+            <div>
+                <p class="meta">Available teacher funds</p>
+                <p class="finance-amount">@Model.AvailableTeacherFundsEgp.ToString("N0") EGP</p>
+            </div>
+            <div>
+                <p class="meta">Held funds (7-day Progressive / 24-hour Recorded)</p>
+                <p class="finance-amount">@Model.HeldTeacherFundsEgp.ToString("N0") EGP</p>
+            </div>
+            <div class="row">
+                <a class="btn btn-secondary btn-sm" asp-area="Admin" asp-controller="Payouts" asp-action="Index">Payouts &rarr;</a>
+                <a class="btn btn-secondary btn-sm" asp-area="Admin" asp-controller="Refunds" asp-action="Index">Refunds &rarr;</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="h3">Recent complaints</h2>
+            <a class="meta" asp-area="Admin" asp-controller="Complaints" asp-action="Index">All tickets &rarr;</a>
+        </div>
+        @foreach (var t in Model.RecentComplaints)
+        {
+            <div class="queue-row">
+                <div class="row" style="justify-content:space-between">
+                    <strong>#@t.TicketId &middot; @t.Type@(t.TargetPersonName is not null ? $" ({t.TargetPersonName})" : "")</strong>
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(t.Status)" />
+                </div>
+                <p class="meta">@t.SubmitterName &middot; @t.Description</p>
+            </div>
+        }
+    </section>
+</div>

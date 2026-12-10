@@ -1,0 +1,54 @@
+@model AssignmentEditorViewModel
+@{
+    ViewData["Title"] = Model.AssignmentId.HasValue ? "Edit Assignment" : "Create Assignment";
+    ViewData["Breadcrumb"] = "Assignment Editor";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Lesson assessment</p>
+    <h1>@(Model.AssignmentId.HasValue ? "Edit assignment" : "Create lesson assignment")</h1>
+    <p class="text-muted">Students submit a public URL (e.g., GitHub Gist or Replit) and never wait for grading to continue (BR-10).</p>
+</section>
+
+<section class="card" style="max-width:760px">
+    <form method="post" asp-area="Teacher" asp-controller="Assessments" asp-action="AssignmentEditor" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="AssignmentId" />
+        <input type="hidden" asp-for="LessonId" />
+        <input type="hidden" asp-for="CourseId" />
+
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Title"></label>
+                <input class="form-control" asp-for="Title" placeholder="e.g., Build a Grade Calculator" />
+                <span class="form-error" asp-validation-for="Title"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="MaxGrade"></label>
+                <input class="form-control" asp-for="MaxGrade" type="number" min="1" max="1000" />
+                <span class="form-error" asp-validation-for="MaxGrade"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Instructions"></label>
+            <textarea class="form-control" asp-for="Instructions" rows="5" placeholder="Explain the task, expected output, and grading criteria..."></textarea>
+            <span class="form-error" asp-validation-for="Instructions"></span>
+        </div>
+
+        <div class="row mt-3">
+            <button type="submit" class="btn btn-primary">Save assignment</button>
+            <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@(Model.CourseId == 0 ? 1 : Model.CourseId)">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

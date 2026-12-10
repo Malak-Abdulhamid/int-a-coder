@@ -1,0 +1,23 @@
+@model ErrorPageViewModel?
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<section class="error-page">
+    <div class="error-card">
+        <div class="error-card-head">
+            <span class="brand"><span class="brand-mark">&lt;/&gt;</span><partial name="~/Views/Shared/Partials/_BrandLogo.cshtml" /></span>
+            <span class="badge badge-neutral">Service error</span>
+        </div>
+        <div class="error-code">
+            <span>500</span>
+            <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("broken")" />
+        </div>
+        <h1>A small pause on our side.</h1>
+        <p>int(a) coder couldn’t load this page right now. Please try again. If the problem continues, contact support with reference @Model?.Reference.</p>
+        <div class="row">
+            <a class="btn btn-primary" href="javascript:location.reload()">Try again</a>
+            <a class="btn btn-secondary" href="#">Contact support</a>
+        </div>
+        <span class="meta">No technical traces or account data are exposed. A payment result must be checked in the ledger, not assumed from this error.</span>
+    </div>
+</section>

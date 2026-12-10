@@ -1,0 +1,48 @@
+@model AdminPaymentsViewModel
+@{
+    ViewData["Title"] = "Payments & Transactions";
+    ViewData["Breadcrumb"] = "Payments & Transactions";
+    ViewData["ActiveNav"] = "Payments & Transactions";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Module-by-module payment ledger (EGP)</p>
+    <h1>Payments &amp; Transactions</h1>
+    <p class="text-muted">Approved volume in current view: <strong>@Model.TotalVolumeEgp.ToString("N0") EGP</strong></p>
+</section>
+
+<div class="row mb-4" style="justify-content:space-between">
+    <div class="tabs">
+        @foreach (var tab in new[] { "All", "Approved", "Pending", "Denied" })
+        {
+            <a class="tab @(Model.StatusFilter == tab ? "is-active" : null)" asp-area="Admin" asp-controller="Payments" asp-action="Index" asp-route-status="@tab" asp-route-search="@Model.SearchReference">@tab</a>
+        }
+    </div>
+    <form method="get" asp-area="Admin" asp-controller="Payments" asp-action="Index" class="row">
+        <input type="hidden" name="status" value="@Model.StatusFilter" />
+        <input class="form-control" type="search" name="search" value="@Model.SearchReference" placeholder="Reference or student..." style="max-width:260px" />
+        <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Reference</th><th>Student</th><th>Teacher</th><th>Course &amp; Module</th><th>Gross</th><th>Teacher (90%)</th><th>Hold Expires</th><th>Status</th></tr></thead>
+        <tbody>
+            @foreach (var tx in Model.Transactions)
+            {
+                <tr>
+                    <td><code>@tx.ProviderReference</code></td>
+                    <td>@tx.StudentName</td>
+                    <td>@tx.TeacherName</td>
+                    <td>@tx.CourseName<br /><span class="meta">@tx.ModuleName</span></td>
+                    <td><strong>@tx.AmountEgp.ToString("N0") EGP</strong></td>
+                    <td>@tx.TeacherShareEgp.ToString("N0") EGP</td>
+                    <td class="meta">@(tx.HoldExpires.HasValue ? tx.HoldExpires.Value.ToString("dd MMM, HH:mm") : "—")</td>
+                    <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@StatusBadgeViewModel.From(tx.Status)" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

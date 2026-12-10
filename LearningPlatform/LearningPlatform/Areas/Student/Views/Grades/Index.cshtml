@@ -1,0 +1,64 @@
+@model StudentGradesViewModel
+@{
+    ViewData["Title"] = "Grades & Feedback";
+    ViewData["Breadcrumb"] = "Grades & Feedback";
+    ViewData["ActiveNav"] = "Grades & Feedback";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Student workspace</p>
+    <h1>Grades &amp; Feedback</h1>
+    <p class="text-muted">Review your quiz scores, assignment grades, and teacher feedback.</p>
+</section>
+
+<div class="stack-lg">
+    <section class="grid grid-3">
+        <div class="metric-card">
+            <p class="meta">Average score</p>
+            <p class="metric-value">@Model.AveragePercent%</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Graded items</p>
+            <p class="metric-value">@Model.GradedCount</p>
+        </div>
+        <div class="metric-card">
+            <p class="meta">Pending grading</p>
+            <p class="metric-value">@Model.PendingCount</p>
+        </div>
+    </section>
+
+    @if (Model.Items.Count == 0)
+    {
+        <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+                 model="@(new EmptyStateViewModel { Title = "No grades yet", Message = "Complete a quiz or submit an assignment to see your grades here.", IconName = "grade" })" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Course</th><th>Assessment</th><th>Type</th><th>Score</th><th>Status</th><th>Feedback</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@item.CourseName</strong></td>
+                            <td>@item.AssessmentTitle</td>
+                            <td><span class="badge badge-neutral">@item.AssessmentType</span></td>
+                            <td>@(item.Grade.HasValue ? $"{item.Grade:0.##} / {item.MaxGrade:0.##}" : "—")</td>
+                            <td>
+                                <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                                         model="@(item.Status == "Graded" ? new StatusBadgeViewModel("Graded", "success") : new StatusBadgeViewModel("Submitted", "warning"))" />
+                            </td>
+                            <td class="meta">@(item.Feedback ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

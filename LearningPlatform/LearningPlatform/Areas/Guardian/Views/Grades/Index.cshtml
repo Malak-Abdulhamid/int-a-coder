@@ -1,0 +1,66 @@
+@model GuardianGradesViewModel
+@{
+    ViewData["Title"] = "Grades & Feedback";
+    ViewData["Breadcrumb"] = "Grades & Feedback";
+    ViewData["ActiveNav"] = "Grades & Feedback";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/guardian.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Guardian workspace &middot; Read-only</p>
+    <h1>Grades &amp; Feedback</h1>
+    <p class="text-muted">Review quiz scores, assignment grades, and teacher feedback for your verified linked child.</p>
+</section>
+
+<div class="row mb-4" style="justify-content:space-between">
+    <div class="tabs" role="tablist" aria-label="Select child">
+        @foreach (var child in Model.LinkedChildren)
+        {
+            var active = Model.SelectedStudentId == child.StudentId;
+            <a class="tab @(active ? "is-active" : null)" asp-area="Guardian" asp-controller="Grades" asp-action="Index" asp-route-studentId="@child.StudentId" asp-route-filter="@Model.AssessmentFilter">@child.FullName</a>
+        }
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Filter assessments">
+        @foreach (var f in new[] { "All", "Quizzes", "Assignments" })
+        {
+            var active = string.Equals(Model.AssessmentFilter, f, StringComparison.OrdinalIgnoreCase);
+            <a class="tab @(active ? "is-active" : null)" asp-area="Guardian" asp-controller="Grades" asp-action="Index" asp-route-studentId="@Model.SelectedStudentId" asp-route-filter="@f">@f</a>
+        }
+    </div>
+</div>
+
+@if (Model.Grades.Count == 0)
+{
+    <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+             model="@(new EmptyStateViewModel { Title = "No grades to show", Message = "Graded quizzes and assignments will appear here.", IconName = "grade" })" />
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Course</th><th>Assessment</th><th>Type</th><th>Score</th><th>Status</th><th>Feedback</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model.Grades)
+                {
+                    <tr>
+                        <td><strong>@g.CourseName</strong></td>
+                        <td>@g.Title</td>
+                        <td><span class="badge badge-neutral">@g.AssessmentType</span></td>
+                        <td>@(g.Grade.HasValue ? $"{g.Grade:0.##} / {g.MaxGrade:0.##}" : "—")</td>
+                        <td>
+                            <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                                     model="@(g.IsPendingManualGrading ? new StatusBadgeViewModel("Pending", "warning") : new StatusBadgeViewModel("Graded", "success"))" />
+                        </td>
+                        <td class="meta">@(g.Feedback ?? "—")</td>
+                        <td class="meta">@g.Date.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

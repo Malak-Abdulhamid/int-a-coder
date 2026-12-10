@@ -1,0 +1,148 @@
+/* Codex Teacher Area — Dashboard, Course Wizard, Curriculum, Editors, Analytics, Grading, Earnings */
+
+.teacher-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, .95fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+/* Pure CSS weekly bar chart */
+.bar-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-items: end;
+    height: 160px;
+    padding-top: var(--space-3);
+}
+.bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+}
+.bar-fill {
+    width: 100%;
+    max-width: 40px;
+    min-height: 12px;
+    background: var(--color-mint);
+    border: var(--border);
+    border-radius: 6px 6px 2px 2px;
+}
+.bar-col:last-child .bar-fill { background: var(--color-peach); }
+
+/* Course Wizard Stepper */
+.wizard-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.wizard-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 12px 16px;
+    border: var(--border);
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--color-body);
+}
+.wizard-step.is-active { background: var(--color-mint); box-shadow: var(--shadow-action); }
+
+/* Curriculum module box */
+.curriculum-module {
+    background: var(--color-white);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-4);
+}
+.curriculum-lesson-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 12px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+/* Live YouTube preview in Lesson Editor */
+.yt-preview-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #1f2430;
+    border: var(--border);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+}
+.yt-preview-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* Quiz builder question cards */
+.qb-question {
+    background: var(--color-white);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-4);
+}
+.qb-choice-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* Earnings balance cards */
+.balance-card {
+    background: var(--color-mint);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-feature);
+    padding: var(--space-5);
+}
+.balance-card.is-hold { background: var(--color-white); }
+.balance-amount {
+    font-family: var(--font-display);
+    font-size: 42px;
+    color: var(--color-navy);
+    line-height: 1.1;
+    margin-block: var(--space-2);
+}
+
+/* Analytics horizontal bars */
+.stat-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-divider);
+}
+.stat-bar-row:last-child { border-bottom: 0; }
+
+.notif-page-list { list-style: none; padding: 0; }
+.notif-page-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+}
+.notif-page-item:last-child { border-bottom: 0; }
+.notif-page-item.is-unread { background: var(--color-info-surface); }
+
+@media (max-width: 960px) {
+    .teacher-split { grid-template-columns: 1fr; }
+    .wizard-steps { grid-template-columns: 1fr; }
+}

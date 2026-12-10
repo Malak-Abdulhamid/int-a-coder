@@ -1,0 +1,23 @@
+@using LearningPlatform.Services.Interfaces
+@* Teacher sidebar — all links wired to Teacher Area controllers (Teaching Assistants omitted as deferred). *@
+@{
+    var counts = ViewData["SidebarCounts"] as SidebarCounts ?? new SidebarCounts();
+    var model = new SidebarViewModel
+    {
+        Area = "Teacher",
+        RoleLabel = "Teacher",
+        Links = new List<SidebarLinkViewModel>
+        {
+            new("Dashboard", "grid", "Dashboard"),
+            new("My Courses", "book", "Courses"),
+            new("Create Course", "plus", "Courses", null, "Create"),
+            new("Students", "users", "Students"),
+            new("Submissions & Grading", "clipboard", "Grading", counts.PendingGrading, "Assignments"),
+            new("Reviews", "star", "Reviews"),
+            new("Earnings & Transactions", "wallet", "Earnings"),
+            new("Notifications", "bell", "Notifications", counts.UnreadNotifications),
+            new("Profile & Settings", "settings", "Profile"),
+        }
+    };
+}
+<partial name="~/Views/Shared/Sidebars/_SidebarShell.cshtml" model="model" />

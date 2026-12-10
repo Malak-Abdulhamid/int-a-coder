@@ -1,0 +1,101 @@
+@model CourseBasicsFormViewModel
+@{
+    var isEdit = Model.CourseId.HasValue;
+    ViewData["Title"] = isEdit ? "Edit Course Basics" : "Create Course";
+    ViewData["Breadcrumb"] = isEdit ? "Edit Course" : "Create Course";
+    ViewData["ActiveNav"] = isEdit ? "My Courses" : "Create Course";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Course wizard &middot; Step 1 of 3</p>
+    <h1>@(isEdit ? "Edit course basics" : "Create a new course")</h1>
+    <p class="text-muted">Set the title, grade, term, and overview before building your modules.</p>
+</section>
+
+<div class="wizard-steps">
+    <span class="wizard-step is-active">1. Basics</span>
+    <span class="wizard-step">2. Curriculum</span>
+    <span class="wizard-step">3. Pricing &amp; Approval</span>
+</div>
+
+<section class="card" style="max-width:760px">
+    <form method="post" asp-area="Teacher" asp-controller="Courses" asp-action="@(isEdit ? "Edit" : "Create")" enctype="multipart/form-data" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="CourseId" /> }
+
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Name"></label>
+            <input class="form-control" asp-for="Name" placeholder="e.g., Python Foundations" />
+            <span class="form-error" asp-validation-for="Name"></span>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Grade"></label>
+                <select class="form-select" asp-for="Grade">
+                    <option value="First Secondary">First Secondary</option>
+                    <option value="Second Secondary">Second Secondary</option>
+                </select>
+                <span class="form-error" asp-validation-for="Grade"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Term"></label>
+                <select class="form-select" asp-for="Term">
+                    <option value="Term 1">Term 1</option>
+                    <option value="Term 2">Term 2</option>
+                </select>
+                <span class="form-error" asp-validation-for="Term"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Description"></label>
+            <textarea class="form-control" asp-for="Description" rows="4" placeholder="What will secondary students learn and build?"></textarea>
+            <span class="form-error" asp-validation-for="Description"></span>
+        </div>
+
+        <div class="stack" data-cover-uploader>
+            <div class="form-group">
+                <label class="form-label" asp-for="CoverImageFile"></label>
+                <input class="form-control" asp-for="CoverImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-cover-file />
+                <span class="form-hint">Optional: JPG, PNG, WebP, or GIF up to 5 MB (saved directly in the database).</span>
+                <span class="form-error" asp-validation-for="CoverImageFile"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="ImageUrl"></label>
+                <input class="form-control" asp-for="ImageUrl" type="url" placeholder="https://example.com/image.png — must be a direct image link" data-cover-url />
+                <span class="form-hint">Optional: used if no image file is uploaded.</span>
+                <span class="form-error" asp-validation-for="ImageUrl"></span>
+                <span class="form-error" data-cover-url-warn hidden>This URL could not be loaded as an image. Make sure it is a direct image link (not a webpage).</span>
+            </div>
+
+            @if (isEdit && Model.HasUploadedCoverImage)
+            {
+                <label class="form-check">
+                    <input asp-for="RemoveUploadedCoverImage" />
+                    <span>Remove currently uploaded cover image</span>
+                </label>
+            }
+
+            <div data-cover-preview-wrap @(string.IsNullOrWhiteSpace(Model.ResolvedCoverImageUrl) ? "hidden" : null) style="max-width:320px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--color-divider)">
+                <img src="@Model.ResolvedCoverImageUrl" alt="Cover preview" data-cover-preview style="width:100%;height:100%;object-fit:cover;display:block" />
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Save changes" : "Save & build curriculum →")</button>
+            <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Courses" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/teacher.js" asp-append-version="true"></script>
+}

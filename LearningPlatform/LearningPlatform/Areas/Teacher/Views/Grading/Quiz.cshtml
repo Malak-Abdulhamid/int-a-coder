@@ -1,0 +1,51 @@
+@model ManualQuizGradingViewModel
+@{
+    ViewData["Title"] = $"Grade Quiz · {Model.StudentName}";
+    ViewData["Breadcrumb"] = "Manual Quiz Grading";
+    ViewData["ActiveNav"] = "Submissions & Grading";
+}
+@section Styles { <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">@Model.QuizType Quiz &middot; @Model.StudentName</p>
+    <h1>@Model.QuizTitle</h1>
+    <p class="meta">Auto-graded MCQ score: <strong>@Model.AutoGradedMcqScore</strong> / Total quiz marks: <strong>@Model.TotalMarks</strong></p>
+</section>
+
+<form method="post" asp-area="Teacher" asp-controller="Grading" asp-action="Quiz" asp-route-attemptId="@Model.AttemptId" class="stack-lg" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="AttemptId" />
+    <input type="hidden" asp-for="StudentName" />
+    <input type="hidden" asp-for="QuizTitle" />
+    <input type="hidden" asp-for="AutoGradedMcqScore" />
+    <input type="hidden" asp-for="TotalMarks" />
+
+    @for (var i = 0; i < Model.WrittenAnswers.Count; i++)
+    {
+        var ans = Model.WrittenAnswers[i];
+        <section class="card stack">
+            <input type="hidden" name="WrittenAnswers[@i].AnswerId" value="@ans.AnswerId" />
+            <input type="hidden" name="WrittenAnswers[@i].MaxMarks" value="@ans.MaxMarks" />
+            <h2 class="h3">Written Question @(i + 1) (@ans.MaxMarks marks)</h2>
+            <p>@ans.QuestionText</p>
+            <pre class="card" style="background:var(--color-info-surface);font-size:13px">@ans.StudentAnswerText</pre>
+            <div class="form-group" style="max-width:220px">
+                <label class="form-label" for="marks-@i">Marks awarded (0–@ans.MaxMarks)</label>
+                <input id="marks-@i" class="form-control" type="number" name="WrittenAnswers[@i].MarksAwarded" value="@ans.MarksAwarded" min="0" max="@ans.MaxMarks" step="any" />
+            </div>
+        </section>
+    }
+
+    <section class="card stack">
+        <div class="form-group">
+            <label class="form-label" asp-for="Feedback">Overall feedback</label>
+            <textarea class="form-control" asp-for="Feedback" rows="3" placeholder="Optional feedback for the student..."></textarea>
+        </div>
+        <div class="row">
+            <button type="submit" class="btn btn-primary">Save manual grade</button>
+            <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Grading" asp-action="Assignments">Cancel</a>
+        </div>
+    </section>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

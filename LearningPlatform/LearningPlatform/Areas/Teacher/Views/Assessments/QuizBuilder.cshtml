@@ -1,0 +1,108 @@
+@model QuizBuilderViewModel
+@{
+    ViewData["Title"] = Model.QuizId.HasValue ? "Edit Quiz" : "Create Quiz";
+    ViewData["Breadcrumb"] = $"{Model.QuizType} Quiz Builder";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/teacher.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@(Model.QuizType == "Module" ? "Mandatory Module Quiz" : "Optional Lesson Quiz")</p>
+    <h1>Quiz Builder</h1>
+    <p class="text-muted">Combine auto-graded MCQ questions with Written questions for manual review.</p>
+</section>
+
+<form method="post" asp-area="Teacher" asp-controller="Assessments" asp-action="QuizBuilder" class="stack-lg" data-quiz-builder novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="QuizId" />
+    <input type="hidden" asp-for="QuizType" />
+    <input type="hidden" asp-for="ParentId" />
+    <input type="hidden" asp-for="CourseId" />
+
+    <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+    <section class="card grid grid-3">
+        <div class="form-group">
+            <label class="form-label" asp-for="Title"></label>
+            <input class="form-control" asp-for="Title" placeholder="e.g., Control Flow Checkpoint" />
+            <span class="form-error" asp-validation-for="Title"></span>
+        </div>
+        <div class="form-group">
+            <label class="form-label" asp-for="TotalMarks"></label>
+            <input class="form-control" asp-for="TotalMarks" type="number" min="0.5" max="1000" step="any" data-qb-total-marks />
+            <span class="form-hint" data-qb-allocated>Allocated: 0.00 / @Model.TotalMarks.ToString("0.00")</span>
+            <span class="form-error" asp-validation-for="TotalMarks"></span>
+        </div>
+        <div class="form-group">
+            <label class="form-label" asp-for="MaxAttempts"></label>
+            <input class="form-control" asp-for="MaxAttempts" type="number" min="1" max="100" placeholder="Unlimited" />
+            <span class="form-error" asp-validation-for="MaxAttempts"></span>
+        </div>
+    </section>
+
+    <div class="stack" data-qb-questions>
+        @for (var i = 0; i < Model.Questions.Count; i++)
+        {
+            var q = Model.Questions[i];
+            var isMcq = q.QuestionType == "MCQ";
+            <section class="qb-question stack" data-qb-question>
+                <div class="row" style="justify-content:space-between">
+                    <h2 class="h3" data-qb-question-title>Question @(i + 1)</h2>
+                    <button type="button" class="btn btn-ghost btn-sm" data-qb-remove-question>Remove</button>
+                </div>
+
+                <div class="grid grid-3">
+                    <div class="form-group" style="grid-column:span 2">
+                        <label class="form-label">Prompt</label>
+                        <input class="form-control" name="Questions[@i].Prompt" value="@q.Prompt" placeholder="Enter question prompt..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type &amp; Marks</label>
+                        <div class="row">
+                            <select class="form-select" name="Questions[@i].QuestionType" data-qb-type style="flex:1">
+                                <option value="MCQ" selected="@isMcq">MCQ</option>
+                                <option value="Written" selected="@(!isMcq)">Written</option>
+                            </select>
+                            <input class="form-control" type="number" name="Questions[@i].Marks" value="@q.Marks" min="0.5" step="any" data-qb-marks style="width:84px" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stack" data-qb-choices @(isMcq ? null : "hidden")>
+                    <p class="meta">Choices (check the model answer)</p>
+                    <div class="stack" data-qb-choices-list>
+                        @for (var c = 0; c < q.Choices.Count; c++)
+                        {
+                            <div class="qb-choice-row" data-qb-choice>
+                                <label class="row" style="gap:6px;white-space:nowrap">
+                                    <input type="checkbox" name="Questions[@i].Choices[@c].IsCorrect" value="true" checked="@q.Choices[c].IsCorrect" disabled="@(!isMcq)" aria-label="Model answer" />
+                                    <span class="meta">Correct</span>
+                                </label>
+                                <input class="form-control" name="Questions[@i].Choices[@c].Text" value="@q.Choices[c].Text" disabled="@(!isMcq)" placeholder="Choice text" />
+                                <button type="button" class="btn btn-ghost btn-sm" data-qb-remove-choice title="Remove choice">&times;</button>
+                            </div>
+                        }
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-secondary btn-sm" data-qb-add-choice>+ Add choice</button>
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="row" style="justify-content:space-between">
+        <button type="button" class="btn btn-secondary" data-qb-add-question>+ Add question</button>
+        <div class="row">
+            <a class="btn btn-secondary" asp-area="Teacher" asp-controller="Courses" asp-action="Curriculum" asp-route-id="@(Model.CourseId == 0 ? 1 : Model.CourseId)">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save quiz</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/teacher.js" asp-append-version="true"></script>
+}

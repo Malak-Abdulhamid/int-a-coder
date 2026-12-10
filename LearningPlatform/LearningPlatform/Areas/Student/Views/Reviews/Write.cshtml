@@ -1,0 +1,71 @@
+@model CourseReviewFormViewModel
+@{
+    ViewData["Title"] = Model.IsEditing ? "Edit Course Review" : "Write a Course Review";
+    ViewData["Breadcrumb"] = "Course Review";
+    ViewData["ActiveNav"] = "My Courses";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName</p>
+    <div class="row" style="justify-content:space-between">
+        <h1>@(Model.IsEditing ? "Edit your review" : "Review this course")</h1>
+        @if (Model.IsEditing)
+        {
+            <span class="badge badge-info">Edited</span>
+        }
+    </div>
+    <p class="text-muted">Share your experience to help other secondary students choose their path.</p>
+</section>
+
+@if (!Model.IsEligible)
+{
+    <partial name="~/Views/Shared/Partials/_AlertBanner.cshtml"
+             model="@(new AlertBannerViewModel { Type = "warning", Title = "Complete at least 1 module first", Message = "Course reviews unlock after you complete at least one module in this course.", Dismissible = false })" />
+}
+else
+{
+    <section class="card" style="max-width:720px">
+        <form method="post" asp-area="Student" asp-controller="Reviews" asp-action="Write" asp-route-courseId="@Model.CourseId" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CourseId" />
+            <input type="hidden" asp-for="CourseName" />
+            <input type="hidden" asp-for="IsEligible" />
+            <input type="hidden" asp-for="IsEditing" />
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="form-group" data-star-picker>
+                <label class="form-label" asp-for="RatingValue"></label>
+                <input type="hidden" asp-for="RatingValue" data-star-input />
+                <div class="star-picker" role="radiogroup" aria-label="Star rating">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        var active = s <= Model.RatingValue;
+                        <button type="button" class="star-btn @(active ? "is-active" : null)"
+                                data-star-value="@s" aria-label="@s @(s == 1 ? "star" : "stars")"
+                                aria-pressed="@(active ? "true" : "false")">&#9733;</button>
+                    }
+                </div>
+                <span class="form-error" asp-validation-for="RatingValue"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="WrittenReview"></label>
+                <textarea class="form-control" asp-for="WrittenReview" rows="5" placeholder="What helped you most in this course?"></textarea>
+                <span class="form-error" asp-validation-for="WrittenReview"></span>
+            </div>
+
+            <div class="row">
+                <button type="submit" class="btn btn-primary">@(Model.IsEditing ? "Save changes" : "Submit review")</button>
+                <a class="btn btn-secondary" asp-area="Student" asp-controller="Courses" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

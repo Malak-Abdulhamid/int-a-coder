@@ -1,0 +1,149 @@
+@model CourseCatalogViewModel
+@{
+    ViewData["Title"] = "Course Catalog";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.SelectedGrade)
+        || !string.IsNullOrWhiteSpace(Model.SelectedTerm)
+        || !string.IsNullOrWhiteSpace(Model.SearchQuery);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">int(a) coder / Public catalog</p>
+    <h1>Find your next &ldquo;aha!&rdquo;</h1>
+    <p class="text-muted">Explore coding courses for Egypt’s First and Second Secondary. Pay module by module or start with free modules.</p>
+</section>
+
+<form class="catalog-filters" method="get" asp-controller="Courses" asp-action="Index">
+    <div class="catalog-filter-grid">
+        <div class="form-group">
+            <label class="form-label" for="catalog-search">Search courses, topics or teachers</label>
+            <div class="input-group">
+                <span class="input-icon">
+                    <partial name="~/Views/Shared/Partials/_Icon.cshtml" model="@("search")" />
+                </span>
+                <input id="catalog-search" class="form-control" type="search" name="search"
+                       value="@Model.SearchQuery" placeholder="Try Python, C++ or web development" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="catalog-grade">Grade</label>
+            <select id="catalog-grade" class="form-select" name="grade">
+                <option value="">All grades</option>
+                @foreach (var g in Model.AvailableGrades)
+                {
+                    <option value="@g" selected="@(string.Equals(Model.SelectedGrade, g, StringComparison.OrdinalIgnoreCase))">@g</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="catalog-term">Term</label>
+            <select id="catalog-term" class="form-select" name="term">
+                <option value="">All terms</option>
+                @foreach (var t in Model.AvailableTerms)
+                {
+                    <option value="@t" selected="@(string.Equals(Model.SelectedTerm, t, StringComparison.OrdinalIgnoreCase))">@t</option>
+                }
+            </select>
+        </div>
+
+        <div class="row">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            @if (hasFilters)
+            {
+                <a class="btn btn-ghost" asp-controller="Courses" asp-action="Index">Reset</a>
+            }
+        </div>
+    </div>
+
+    <div class="filter-pills" aria-label="Quick filters">
+        <a class="filter-pill @(string.IsNullOrWhiteSpace(Model.SelectedGrade) ? "is-active" : null)"
+           asp-controller="Courses" asp-action="Index" asp-route-term="@Model.SelectedTerm" asp-route-search="@Model.SearchQuery">Grade: All</a>
+        @foreach (var g in Model.AvailableGrades)
+        {
+            var isActive = string.Equals(Model.SelectedGrade, g, StringComparison.OrdinalIgnoreCase);
+            <a class="filter-pill @(isActive ? "is-active" : null)"
+               asp-controller="Courses" asp-action="Index" asp-route-grade="@g" asp-route-term="@Model.SelectedTerm" asp-route-search="@Model.SearchQuery">@g</a>
+        }
+        @foreach (var t in Model.AvailableTerms)
+        {
+            var isActive = string.Equals(Model.SelectedTerm, t, StringComparison.OrdinalIgnoreCase);
+            <a class="filter-pill @(isActive ? "is-active" : null)"
+               asp-controller="Courses" asp-action="Index" asp-route-grade="@Model.SelectedGrade" asp-route-term="@t" asp-route-search="@Model.SearchQuery">@t</a>
+        }
+    </div>
+</form>
+
+<div class="catalog-meta-bar">
+    <p>
+        <strong>@Model.Courses.Count @(Model.Courses.Count == 1 ? "course" : "courses")</strong>
+        @if (!string.IsNullOrWhiteSpace(Model.SelectedGrade)) { <span>&middot; @Model.SelectedGrade</span> }
+        @if (!string.IsNullOrWhiteSpace(Model.SelectedTerm)) { <span>&middot; @Model.SelectedTerm</span> }
+    </p>
+    <span class="meta">Prices in EGP &middot; Module-by-module enrollment</span>
+</div>
+
+@if (Model.Courses.Count == 0)
+{
+    <partial name="~/Views/Shared/Partials/_EmptyState.cshtml"
+             model="@(new EmptyStateViewModel { Title = "No courses match your filters", Message = "Try a different keyword or reset the grade and term filters.", ActionText = "Reset filters", ActionUrl = Url.Action("Index", "Courses"), IconName = "search" })" />
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var course in Model.Courses)
+        {
+            <article class="course-card">
+                @if (!string.IsNullOrWhiteSpace(course.ImageUrl))
+                {
+                    <div style="width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:inherit">
+                        <img src="@course.ImageUrl" alt="@course.Name" class="course-cover-img" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';" />
+                    </div>
+                    <div class="code-banner @(course.BannerTone == "peach" ? "is-peach" : null)" style="display:none;flex-direction:column">
+                        <div class="code-banner-top">
+                            <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="code-lang">@course.LanguageTag</span>
+                        </div>
+                        <pre>@course.CodeSnippet</pre>
+                    </div>
+                }
+                else
+                {
+                    <div class="code-banner @(course.BannerTone == "peach" ? "is-peach" : null)">
+                        <div class="code-banner-top">
+                            <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="code-lang">@course.LanguageTag</span>
+                        </div>
+                        <pre>@course.CodeSnippet</pre>
+                    </div>
+                }
+
+                <div class="course-card-body">
+                    <div class="row" style="justify-content:space-between">
+                        <span class="badge badge-neutral">@course.Grade</span>
+                        <span class="meta">@course.Term</span>
+                    </div>
+                    <h2 class="course-card-title">
+                        <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">@course.Name</a>
+                    </h2>
+                    <p class="course-card-meta">@course.TeacherName</p>
+                    <p class="course-card-stats">
+                        <span>@course.ModuleCount modules</span>
+                        <span>&middot;</span>
+                        <span>&#9733; @course.AverageRating.ToString("0.0") (@course.ReviewCount)</span>
+                        <span>&middot;</span>
+                        <span>@course.EnrolledCount enrolled</span>
+                    </p>
+                </div>
+
+                <div class="course-card-footer">
+                    <span class="course-price">@course.PriceDisplay</span>
+                    <a class="btn btn-primary btn-sm" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">View course &rarr;</a>
+                </div>
+            </article>
+        }
+    </div>
+}

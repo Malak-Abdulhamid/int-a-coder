@@ -1,0 +1,54 @@
+@model ComplaintInvestigationViewModel
+@{
+    ViewData["Title"] = $"Investigate Ticket #{Model.TicketId}";
+    ViewData["Breadcrumb"] = $"Complaints / #{Model.TicketId}";
+    ViewData["ActiveNav"] = "Complaints";
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+
+<section class="page-header">
+    <p class="eyebrow">Ticket #@Model.TicketId &middot; @Model.Type</p>
+    <h1>Complaint Investigation</h1>
+    <p class="text-muted">Submitted by @Model.SubmitterName on @Model.CreatedAt.ToString("dd MMM yyyy")@(Model.TargetPersonName is not null ? $" · Target: {Model.TargetPersonName} ({Model.TargetRole})" : "").</p>
+</section>
+
+<div class="admin-split">
+    <section class="card stack">
+        <h2 class="h3">Complaint description</h2>
+        <p>@Model.Description</p>
+    </section>
+
+    <section class="card">
+        <form method="post" asp-area="Admin" asp-controller="Complaints" asp-action="Investigate" asp-route-id="@Model.TicketId" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TicketId" />
+            <input type="hidden" asp-for="Type" />
+            <input type="hidden" asp-for="SubmitterName" />
+            <input type="hidden" asp-for="Description" />
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="form-group">
+                <label class="form-label" asp-for="Status"></label>
+                <select class="form-select" asp-for="Status">
+                    <option value="In Review">In Review</option>
+                    <option value="Waiting for Teacher Response">Waiting for Teacher Response</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" asp-for="ResolutionNotes"></label>
+                <textarea class="form-control" asp-for="ResolutionNotes" rows="4" placeholder="Record investigation findings or teacher clarification..."></textarea>
+                <span class="form-error" asp-validation-for="ResolutionNotes"></span>
+            </div>
+
+            <div class="row">
+                <button type="submit" class="btn btn-primary">Save update</button>
+                <a class="btn btn-secondary" asp-area="Admin" asp-controller="Complaints" asp-action="Index">Back to queue</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,139 @@
+@model StudentProfileViewModel
+@{
+    ViewData["Title"] = "Profile & Settings";
+    ViewData["Breadcrumb"] = "Profile & Settings";
+    ViewData["ActiveNav"] = "Profile & Settings";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">Student workspace</p>
+    <h1>Profile &amp; Settings</h1>
+    <p class="text-muted">Keep your student details up to date.</p>
+</section>
+
+<section class="card" style="max-width:760px">
+    <form method="post" asp-area="Student" asp-controller="Profile" asp-action="Index" class="stack" novalidate>
+        @Html.AntiForgeryToken()
+
+        <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="FirstName"></label>
+                <input class="form-control" asp-for="FirstName" />
+                <span class="form-error" asp-validation-for="FirstName"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SecondName"></label>
+                <input class="form-control" asp-for="SecondName" />
+                <span class="form-error" asp-validation-for="SecondName"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="student-email">Email address</label>
+            <input id="student-email" class="form-control" value="@Model.Email" disabled />
+            <input type="hidden" asp-for="Email" />
+            <span class="form-hint">Your sign-in email cannot be changed here.</span>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="StudyYear"></label>
+                <select class="form-select" asp-for="StudyYear">
+                    <option value="First Secondary">First Secondary</option>
+                    <option value="Second Secondary">Second Secondary</option>
+                </select>
+                <span class="form-error" asp-validation-for="StudyYear"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Age"></label>
+                <input class="form-control" asp-for="Age" type="number" min="10" max="25" />
+                <span class="form-error" asp-validation-for="Age"></span>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="School"></label>
+                <input class="form-control" asp-for="School" />
+                <span class="form-error" asp-validation-for="School"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="PhoneNumber"></label>
+                <input class="form-control" asp-for="PhoneNumber" type="tel" />
+                <span class="form-hint">
+                    @(Model.PhoneVerified ? "✓ Phone verified" : "Phone not verified yet")
+                </span>
+                <span class="form-error" asp-validation-for="PhoneNumber"></span>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-secondary" asp-area="Student" asp-controller="Complaints" asp-action="Create">Submit a complaint</a>
+        </div>
+    </form>
+</section>
+
+<section class="card stack mt-4" style="max-width:760px">
+    <div>
+        <p class="eyebrow">Monitorship</p>
+        <h2 class="h3 mt-3">Guardian Link Requests</h2>
+    </div>
+
+    @if (Model.PendingGuardianRequests.Count == 0)
+    {
+        <p class="meta">No pending guardian link requests.</p>
+    }
+    else
+    {
+        @foreach (var req in Model.PendingGuardianRequests)
+        {
+            <div class="row" style="justify-content:space-between;padding:12px 0;border-top:1px solid var(--color-divider)">
+                <div>
+                    <strong>@req.FullName</strong>
+                    <p class="meta">
+                        @(string.IsNullOrWhiteSpace(req.Email) ? "" : req.Email)@(string.IsNullOrWhiteSpace(req.PhoneNumber) ? "" : $" · {req.PhoneNumber}") &middot; Requested @req.RequestedAt.ToString("dd MMM yyyy")
+                    </p>
+                </div>
+                <div class="row">
+                    <form method="post" asp-area="Student" asp-controller="Profile" asp-action="ApproveGuardianLink">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="guardianId" value="@req.GuardianId" />
+                        <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                    </form>
+                    <form method="post" asp-area="Student" asp-controller="Profile" asp-action="RejectGuardianLink">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="guardianId" value="@req.GuardianId" />
+                        <button type="submit" class="btn btn-secondary btn-sm">Reject</button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+
+    @if (Model.LinkedGuardians.Count > 0)
+    {
+        <div class="mt-3">
+            <h3 class="h4">Verified Linked Guardians</h3>
+            @foreach (var g in Model.LinkedGuardians)
+            {
+                <div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--color-divider)">
+                    <div>
+                        <strong>@g.FullName</strong>
+                        <p class="meta">@g.Email@(string.IsNullOrWhiteSpace(g.PhoneNumber) ? "" : $" · {g.PhoneNumber}")</p>
+                    </div>
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(new StatusBadgeViewModel("Verified", "success"))" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

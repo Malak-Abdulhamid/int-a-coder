@@ -1,0 +1,83 @@
+@model AssignmentSubmissionViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Breadcrumb"] = "Assignment";
+    ViewData["ActiveNav"] = "My Courses";
+    var isSubmitted = Model.Status == "Submitted" || Model.Status == "Graded";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/student.css" asp-append-version="true" />
+}
+
+<section class="page-header">
+    <p class="eyebrow">@Model.CourseName &middot; Assignment</p>
+    <div class="row" style="justify-content:space-between">
+        <h1>@Model.Title</h1>
+        <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml"
+                 model="@(Model.Status == "Graded" ? new StatusBadgeViewModel("Graded", "success") : Model.Status == "Submitted" ? new StatusBadgeViewModel("Submitted — Pending Grading", "warning") : new StatusBadgeViewModel("Not Submitted", "neutral"))" />
+    </div>
+    <p class="meta">Max grade: @Model.MaxGrade marks</p>
+</section>
+
+<div class="stack-lg">
+    @if (ViewData["SubmissionSuccess"] is true || Model.Status == "Submitted")
+    {
+        <partial name="~/Views/Shared/Partials/_AlertBanner.cshtml"
+                 model="@(new AlertBannerViewModel { Type = "success", Title = "Submitted — Pending Grading", Message = "Your submission link has been recorded. You do not need to wait for grading to continue (BR-10).", Dismissible = false })" />
+    }
+
+    <section class="card">
+        <h2 class="h3">Instructions</h2>
+        <p class="mt-3">@Model.Instructions</p>
+    </section>
+
+    <section class="card">
+        <h2 class="h3 mb-3">Submit your work</h2>
+        <form method="post" asp-area="Student" asp-controller="Assessments" asp-action="Assignment" asp-route-assignmentId="@Model.AssignmentId" class="stack" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AssignmentId" />
+            <input type="hidden" asp-for="Title" />
+            <input type="hidden" asp-for="CourseName" />
+            <input type="hidden" asp-for="MaxGrade" />
+            <input type="hidden" asp-for="NextLessonId" />
+            <input type="hidden" asp-for="ModuleId" />
+
+            <partial name="~/Views/Shared/Partials/_ValidationSummary.cshtml" />
+
+            <div class="form-group">
+                <label class="form-label" asp-for="SubmissionContentUrl"></label>
+                <input class="form-control" asp-for="SubmissionContentUrl" type="url" placeholder="https://gist.github.com/username/grade-calculator" />
+                <span class="form-hint">Paste a public link (GitHub, Replit, Google Drive, etc.) to your completed assignment.</span>
+                <span class="form-error" asp-validation-for="SubmissionContentUrl"></span>
+            </div>
+
+            <div class="row">
+                <button type="submit" class="btn btn-primary">@(isSubmitted ? "Update submission" : "Submit assignment")</button>
+                @if (Model.NextLessonId.HasValue)
+                {
+                    <a class="btn btn-secondary" asp-area="Student" asp-controller="Learning" asp-action="Lesson" asp-route-lessonId="@Model.NextLessonId">Continue to Next Step &rarr;</a>
+                }
+                else if (Model.ModuleId.HasValue)
+                {
+                    <a class="btn btn-secondary" asp-area="Student" asp-controller="Learning" asp-action="Module" asp-route-moduleId="@Model.ModuleId">Continue to Next Step &rarr;</a>
+                }
+            </div>
+        </form>
+    </section>
+
+    @if (Model.Status == "Graded")
+    {
+        <section class="card card-mint">
+            <h2 class="h3">Teacher feedback</h2>
+            <p class="mt-3"><strong>Grade:</strong> @Model.Grade / @Model.MaxGrade</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Feedback))
+            {
+                <p class="mt-3">@Model.Feedback</p>
+            }
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
