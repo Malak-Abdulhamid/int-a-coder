@@ -78,9 +78,11 @@ builder.Services.AddControllersWithViews(options =>
 
 var app = builder.Build();
 
-// Optional one-time production database seeding
+
 if (builder.Configuration.GetValue<bool>("SeedData:Enabled"))
 {
+    app.Logger.LogWarning("ADMIN SEEDING STARTED");
+
     try
     {
         using var scope = app.Services.CreateScope();
@@ -90,14 +92,19 @@ if (builder.Configuration.GetValue<bool>("SeedData:Enabled"))
             builder.Configuration
         );
 
-        app.Logger.LogInformation("Database seeding completed.");
+        app.Logger.LogInformation(
+            "ADMIN SEEDING COMPLETED SUCCESSFULLY"
+        );
     }
     catch (Exception ex)
     {
-        app.Logger.LogError(ex, "Database seeding failed.");
-        throw;
+        app.Logger.LogError(
+            ex,
+            "ADMIN SEEDING FAILED"
+        );
     }
 }
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
