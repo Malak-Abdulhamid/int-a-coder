@@ -24,13 +24,13 @@ public static class DbInitializer
         IConfiguration configuration)
     {
         // 1. Read admin credentials
-        var admin1Email = configuration["SeedData:Admin1Email"];
+        var admin1Email = configuration["SeedData:Admin1Email"]?.Trim();
         var admin1Password = configuration["SeedData:Admin1Password"];
 
-        var admin2Email = configuration["SeedData:Admin2Email"];
+        var admin2Email = configuration["SeedData:Admin2Email"]?.Trim();
         var admin2Password = configuration["SeedData:Admin2Password"];
 
-        // 2. Validate configuration
+        // 2. Validate credentials
         if (string.IsNullOrWhiteSpace(admin1Email) ||
             string.IsNullOrWhiteSpace(admin1Password) ||
             string.IsNullOrWhiteSpace(admin2Email) ||
@@ -40,9 +40,6 @@ public static class DbInitializer
                 "Admin seed credentials are missing."
             );
         }
-
-        admin1Email = admin1Email.Trim();
-        admin2Email = admin2Email.Trim();
 
         if (string.Equals(
             admin1Email,
@@ -63,7 +60,7 @@ public static class DbInitializer
         var userManager =
             services.GetRequiredService<UserManager<IdentityUser>>();
 
-        // 4. Verify database connection
+        // 4. Check database connection
         if (!await db.Database.CanConnectAsync())
         {
             throw new InvalidOperationException(
@@ -71,7 +68,7 @@ public static class DbInitializer
             );
         }
 
-        // 5. Create roles
+        // 5. Create all roles
         foreach (var role in Roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -107,20 +104,18 @@ public static class DbInitializer
             await db.SaveChangesAsync();
         }
 
-        // 7. Ensure Admin 1
-        var admin1 = await EnsureUserAsync(
+        // 7. Create or repair Admin 1
+        var admin1 = await EnsureAdminAsync(
             userManager,
             admin1Email,
-            admin1Password,
-            "Admin"
+            admin1Password
         );
 
-        // 8. Ensure Admin 2
-        var admin2 = await EnsureUserAsync(
+        // 8. Create or repair Admin 2
+        var admin2 = await EnsureAdminAsync(
             userManager,
             admin2Email,
-            admin2Password,
-            "Admin"
+            admin2Password
         );
 
         // 9. Create Admin 1 profile
@@ -150,15 +145,15 @@ public static class DbInitializer
         await db.SaveChangesAsync();
     }
 
-    private static async Task<IdentityUser> EnsureUserAsync(
+    private static async Task<IdentityUser> EnsureAdminAsync(
         UserManager<IdentityUser> userManager,
         string email,
-        string password,
-        string role)
+        string password)
     {
+        // Find existing user
         var user = await userManager.FindByEmailAsync(email);
 
-        // 1. Create user if missing
+        // Create user if missing
         if (user == null)
         {
             user = new IdentityUser
@@ -168,8 +163,7 @@ public static class DbInitializer
                 EmailConfirmed = true
             };
 
-            var createResult =
-                await userManager.CreateAsync(user, password);
+            var createResult = await userManager.CreateAsync(user);
 
             if (!createResult.Succeeded)
             {
@@ -180,79 +174,55 @@ public static class DbInitializer
                 );
             }
         }
-        else
+
+        // Confirm email
+        if (!user.EmailConfirmed)
         {
-            // 2. Confirm email if necessary
-            if (!user.EmailConfirmed)
+            user.EmailConfirmed = true;
+
+            var updateResult = await userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded)
             {
-                user.EmailConfirmed = true;
-
-                var updateResult =
-                    await userManager.UpdateAsync(user);
-
-                if (!updateResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        $"Failed to confirm email for {email}: " +
-                        string.Join("; ",
-                            updateResult.Errors.Select(e => e.Description))
-                    );
-                }
-            }
-
-            // 3. Add password if missing
-            if (!await userManager.HasPasswordAsync(user))
-            {
-                await AddPasswordAsync(
-                    userManager,
-                    user,
-                    password,
-                    email
+                throw new InvalidOperationException(
+                    $"Failed to confirm email for {email}: " +
+                    string.Join("; ",
+                        updateResult.Errors.Select(e => e.Description))
                 );
-            }
-            else
-            {
-                // 4. Detect corrupted password hash
-                try
-                {
-                    await userManager.CheckPasswordAsync(user, password);
-                }
-                catch (FormatException)
-                {
-                    // Remove corrupted hash
-                    var removeResult =
-                        await userManager.RemovePasswordAsync(user);
-
-                    if (!removeResult.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            $"Failed to remove corrupted password for {email}: " +
-                            string.Join("; ",
-                                removeResult.Errors.Select(e => e.Description))
-                        );
-                    }
-
-                    // Generate a valid Identity password hash
-                    await AddPasswordAsync(
-                        userManager,
-                        user,
-                        password,
-                        email
-                    );
-                }
             }
         }
 
-        // 5. Assign role
-        if (!await userManager.IsInRoleAsync(user, role))
+        // Generate a password reset token
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+        // Set a fresh password using ASP.NET Identity
+        var passwordResult = await userManager.ResetPasswordAsync(
+            user,
+            token,
+            password
+        );
+
+        if (!passwordResult.Succeeded)
         {
-            var roleResult =
-                await userManager.AddToRoleAsync(user, role);
+            throw new InvalidOperationException(
+                $"Failed to set password for {email}: " +
+                string.Join("; ",
+                    passwordResult.Errors.Select(e => e.Description))
+            );
+        }
+
+        // Ensure Admin role
+        if (!await userManager.IsInRoleAsync(user, "Admin"))
+        {
+            var roleResult = await userManager.AddToRoleAsync(
+                user,
+                "Admin"
+            );
 
             if (!roleResult.Succeeded)
             {
                 throw new InvalidOperationException(
-                    $"Failed to assign {role} to {email}: " +
+                    $"Failed to assign Admin role to {email}: " +
                     string.Join("; ",
                         roleResult.Errors.Select(e => e.Description))
                 );
@@ -260,26 +230,5 @@ public static class DbInitializer
         }
 
         return user;
-    }
-
-    private static async Task AddPasswordAsync(
-        UserManager<IdentityUser> userManager,
-        IdentityUser user,
-        string password,
-        string email)
-    {
-        var result = await userManager.AddPasswordAsync(
-            user,
-            password
-        );
-
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(
-                $"Failed to set password for {email}: " +
-                string.Join("; ",
-                    result.Errors.Select(e => e.Description))
-            );
-        }
     }
 }
